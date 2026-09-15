@@ -15,7 +15,7 @@ type Pick = {
   id: string
   playerId: string
   pickType: string
-  player: Player
+  costPaid: number
 }
 
 type Tournament = {
@@ -71,13 +71,7 @@ export function PickSelector({
   const qualifierCost = selectedQualifier.length * QUALIFIER_COST
   const selectedCost = mainDrawCost + qualifierCost
 
-  const existingMainDrawCost = existingPicks
-    .filter(p => p.pickType === 'MAIN_DRAW')
-    .reduce((sum, p) => sum + p.player.cost, 0)
-  const existingQualifierCost = existingPicks
-    .filter(p => p.pickType === 'QUALIFIER')
-    .length * QUALIFIER_COST
-  const existingCost = existingMainDrawCost + existingQualifierCost
+  const existingCost = existingPicks.reduce((sum, p) => sum + p.costPaid, 0)
   const availableBudget = budget + existingCost
 
   const toggleMainDraw = (playerId: string) => {

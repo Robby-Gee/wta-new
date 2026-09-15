@@ -11,9 +11,7 @@ export default async function LeaderboardPage() {
       hiddenFromLeaderboard: false,
     },
     include: {
-      picks: {
-        include: { player: true },
-      },
+      picks: true,
     },
   })
 
@@ -22,7 +20,7 @@ export default async function LeaderboardPage() {
   const leaderboard = users.map(user => {
     const earnedPoints = user.picks.reduce((sum, pick) => sum + pick.pointsEarned, 0)
     const startingPoints = (user as typeof user & { startingPoints: number }).startingPoints || 0
-    const totalSpent = user.picks.reduce((sum, pick) => sum + pick.player.cost, 0)
+    const totalSpent = user.picks.reduce((sum, pick) => sum + pick.costPaid, 0)
     const totalPoints = STARTING_BUDGET + startingPoints + earnedPoints - totalSpent
 
     return {

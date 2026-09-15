@@ -32,7 +32,6 @@ export async function POST(request: Request) {
       prisma.tournament.findMany(),
       prisma.pick.findMany({
         where: { userId: session.user.id },
-        include: { player: true },
       }),
       prisma.player.findMany({
         where: { id: { in: [...mainDrawPicks, ...qualifierPicks] } },
@@ -61,19 +60,21 @@ export async function POST(request: Request) {
       },
     })
 
-    // Create new picks
+    // Create new picks (cost is locked in now, at pick time, and never changes later)
     const picks = [
       ...mainDrawPicks.map((playerId: string) => ({
         userId: session.user.id,
         tournamentId,
         playerId,
         pickType: 'MAIN_DRAW' as const,
+        costPaid: mainDrawPlayers.find(p => p.id === playerId)!.cost,
       })),
       ...qualifierPicks.map((playerId: string) => ({
         userId: session.user.id,
         tournamentId,
         playerId,
         pickType: 'QUALIFIER' as const,
+        costPaid: QUALIFIER_COST,
       })),
     ]
 

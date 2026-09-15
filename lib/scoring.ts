@@ -59,13 +59,9 @@ export function calculatePointsEarned(picks: { pointsEarned: number }[]): number
   return picks.reduce((sum, p) => sum + p.pointsEarned, 0)
 }
 
-// Calculate total points spent on player costs
-export function calculatePointsSpent(picks: { pickType: string; player: { cost: number } }[]): number {
-  return picks.reduce((sum, p) => {
-    // Qualifiers always cost QUALIFIER_COST, main draw uses player cost
-    const cost = p.pickType === 'QUALIFIER' ? QUALIFIER_COST : p.player.cost
-    return sum + cost
-  }, 0)
+// Calculate total points spent on player costs (locked in at pick time)
+export function calculatePointsSpent(picks: { costPaid: number }[]): number {
+  return picks.reduce((sum, p) => sum + p.costPaid, 0)
 }
 
 // Calculate tournament allowances received (only for started tournaments)
@@ -80,7 +76,7 @@ export function calculateAllowancesReceived(
 // Calculate current budget
 export function calculateBudget(
   tournaments: { status: string; pointsAllowance: number }[],
-  picks: { pointsEarned: number; pickType: string; player: { cost: number } }[]
+  picks: { pointsEarned: number; costPaid: number }[]
 ): number {
   const allowancesReceived = calculateAllowancesReceived(tournaments)
   const pointsEarned = calculatePointsEarned(picks)

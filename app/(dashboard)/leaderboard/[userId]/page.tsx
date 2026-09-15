@@ -28,7 +28,7 @@ export default async function UserProfilePage({ params }: Props) {
   // Get all users to calculate rank
   const allUsers = await prisma.user.findMany({
     where: { hiddenFromLeaderboard: false },
-    include: { picks: { include: { player: true } } },
+    include: { picks: true },
   })
 
   const STARTING_BUDGET = 50
@@ -36,7 +36,7 @@ export default async function UserProfilePage({ params }: Props) {
   const getUserStats = (u: typeof allUsers[0]) => {
     const earnedPoints = u.picks.reduce((sum, pick) => sum + pick.pointsEarned, 0)
     const startingPoints = (u as typeof u & { startingPoints: number }).startingPoints || 0
-    const totalSpent = u.picks.reduce((sum, pick) => sum + pick.player.cost, 0)
+    const totalSpent = u.picks.reduce((sum, pick) => sum + pick.costPaid, 0)
     return STARTING_BUDGET + startingPoints + earnedPoints - totalSpent
   }
 
@@ -46,7 +46,7 @@ export default async function UserProfilePage({ params }: Props) {
   // Calculate user stats
   const earnedPoints = user.picks.reduce((sum, pick) => sum + pick.pointsEarned, 0)
   const startingPoints = (user as typeof user & { startingPoints: number }).startingPoints || 0
-  const totalSpent = user.picks.reduce((sum, pick) => sum + pick.player.cost, 0)
+  const totalSpent = user.picks.reduce((sum, pick) => sum + pick.costPaid, 0)
   const totalPoints = STARTING_BUDGET + startingPoints + earnedPoints - totalSpent
 
   // Most picked players

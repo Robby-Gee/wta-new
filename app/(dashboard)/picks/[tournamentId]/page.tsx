@@ -45,12 +45,10 @@ export default async function PicksPage({
         userId: session.user.id,
         tournamentId: tournament.id,
       },
-      include: { player: true },
     }),
     prisma.tournament.findMany(),
     prisma.pick.findMany({
       where: { userId: session.user.id },
-      include: { player: true },
     }),
   ])
 

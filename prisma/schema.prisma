@@ -70,6 +70,7 @@ model Pick {
   playerId     String
   pickType     PickType
   pointsEarned Int        @default(0)
+  costPaid     Int        @default(0)
   createdAt    DateTime   @default(now())
 
   @@unique([userId, tournamentId, playerId])
