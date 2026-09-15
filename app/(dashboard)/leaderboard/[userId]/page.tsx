@@ -64,11 +64,12 @@ export default async function UserProfilePage({ params }: Props) {
   // Tournament stats
   const tournamentStats = user.picks.reduce((acc, pick) => {
     const tid = pick.tournament.id
-    acc[tid] = acc[tid] || { tournament: pick.tournament, points: 0, picks: [] }
+    acc[tid] = acc[tid] || { tournament: pick.tournament, points: 0, spent: 0, picks: [] }
     acc[tid].points += pick.pointsEarned
+    acc[tid].spent += pick.costPaid
     acc[tid].picks.push(pick)
     return acc
-  }, {} as Record<string, { tournament: typeof user.picks[0]['tournament'], points: number, picks: typeof user.picks }>)
+  }, {} as Record<string, { tournament: typeof user.picks[0]['tournament'], points: number, spent: number, picks: typeof user.picks }>)
 
   const tournaments = Object.values(tournamentStats)
     .sort((a, b) => new Date(b.tournament.startDate).getTime() - new Date(a.tournament.startDate).getTime())
@@ -197,12 +198,14 @@ export default async function UserProfilePage({ params }: Props) {
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tournament</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Picks</th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Points</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Picks (cost → points)</th>
+                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Spent</th>
+                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Earned</th>
+                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Net</th>
               </tr>
             </thead>
             <tbody>
-              {tournaments.map(({ tournament, points, picks }) => (
+              {tournaments.map(({ tournament, points, spent, picks }) => (
                 <tr key={tournament.id} className="border-t">
                   <td className="px-6 py-4">
                     <div className="font-medium">{tournament.name}</div>
@@ -211,10 +214,11 @@ export default async function UserProfilePage({ params }: Props) {
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <div className="text-sm">
+                    <div className="text-sm space-y-1">
                       {picks.map(p => (
                         <div key={p.id} className="flex items-center gap-2">
                           <span>{p.player.name}</span>
+                          <span className="text-xs text-gray-400">({p.costPaid} pts)</span>
                           {p.pointsEarned > 0 && (
                             <span className="text-green-600 text-xs">+{p.pointsEarned}</span>
                           )}
@@ -222,9 +226,15 @@ export default async function UserProfilePage({ params }: Props) {
                       ))}
                     </div>
                   </td>
+                  <td className="px-6 py-4 text-right text-gray-500">
+                    -{spent}
+                  </td>
+                  <td className="px-6 py-4 text-right text-green-600">
+                    {points > 0 ? `+${points}` : '0'}
+                  </td>
                   <td className="px-6 py-4 text-right">
-                    <span className={`font-bold ${points > 0 ? 'text-green-600' : 'text-gray-400'}`}>
-                      {points > 0 ? `+${points}` : '0'}
+                    <span className={`font-bold ${points - spent > 0 ? 'text-green-600' : 'text-red-500'}`}>
+                      {points - spent > 0 ? '+' : ''}{points - spent}
                     </span>
                   </td>
                 </tr>
