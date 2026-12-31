@@ -36,6 +36,15 @@ type Pick = {
   }
 }
 
+type ImportRow = {
+  playerId: string
+  playerName: string
+  status: 'finished' | 'in-progress' | 'not-found'
+  rounds: string[]
+  points: number
+  existingRounds: string[]
+}
+
 export default function AdminResultsPage() {
   const [tournaments, setTournaments] = useState<Tournament[]>([])
   const [selectedTournament, setSelectedTournament] = useState<string>('')
@@ -52,6 +61,10 @@ export default function AdminResultsPage() {
   })
   const [editingMatch, setEditingMatch] = useState<string | null>(null)
   const [playerSearch, setPlayerSearch] = useState('')
+  const [wikiUrl, setWikiUrl] = useState('')
+  const [importing, setImporting] = useState(false)
+  const [importMessage, setImportMessage] = useState('')
+  const [importPreview, setImportPreview] = useState<ImportRow[] | null>(null)
 
   const selectedLevel = tournaments.find(t => t.id === selectedTournament)?.level ?? ''
   const roundPoints = getRoundPointsTable(selectedLevel)
@@ -153,6 +166,33 @@ export default function AdminResultsPage() {
     setEditingMatch(null)
   }
 
+  const runImport = async (apply: boolean) => {
+    if (!selectedTournament || !wikiUrl) return
+    if (apply && !confirm('Replace results for these players with the Wikipedia results? User points will be recalculated.')) {
+      return
+    }
+    setImporting(true)
+    setImportMessage('')
+    try {
+      const res = await fetch('/api/admin/results/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tournamentId: selectedTournament, url: wikiUrl, apply }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Import failed')
+      setImportPreview(data.preview)
+      if (apply) {
+        setImportMessage(`Updated results for ${data.applied} players.`)
+        fetchMatches()
+      }
+    } catch (err) {
+      setImportMessage(err instanceof Error ? err.message : 'Import failed')
+    } finally {
+      setImporting(false)
+    }
+  }
+
   const handleDelete = async (matchId: string) => {
     if (!confirm('Are you sure you want to delete this result? User points will be recalculated.')) {
       return
@@ -192,6 +232,81 @@ export default function AdminResultsPage() {
 
           {selectedTournament && (
             <>
+              {/* Import from Wikipedia */}
+              <div className="bg-white p-6 rounded-lg shadow-md mb-8">
+                <h2 className="font-semibold mb-1">Import from Wikipedia</h2>
+                <p className="text-sm text-gray-500 mb-4">
+                  Paste the singles draw page, e.g. https://en.wikipedia.org/wiki/2026_China_Open_–_Women&apos;s_singles
+                </p>
+                <div className="flex flex-col md:flex-row gap-2">
+                  <input
+                    type="text"
+                    placeholder="Wikipedia draw URL"
+                    value={wikiUrl}
+                    onChange={e => { setWikiUrl(e.target.value); setImportPreview(null); setImportMessage('') }}
+                    className="flex-1 px-3 py-2 border rounded-lg"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => runImport(false)}
+                    disabled={importing || !wikiUrl}
+                    className="px-6 py-2 border border-wta-purple text-wta-purple rounded-lg disabled:opacity-50"
+                  >
+                    {importing ? 'Loading...' : 'Preview'}
+                  </button>
+                </div>
+                {importMessage && <p className="text-sm mt-3">{importMessage}</p>}
+                {importPreview && (
+                  <div className="mt-4">
+                    <table className="w-full text-sm">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th className="px-3 py-2 text-left">Player</th>
+                          <th className="px-3 py-2 text-left">Wikipedia</th>
+                          <th className="px-3 py-2 text-right">Points</th>
+                          <th className="px-3 py-2 text-left">Currently</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {importPreview.map(row => {
+                          const changed = row.rounds.length > 0 && row.rounds.join(',') !== row.existingRounds.join(',')
+                          return (
+                            <tr key={row.playerId} className={`border-t ${changed ? 'bg-yellow-50' : ''}`}>
+                              <td className="px-3 py-2">{row.playerName}</td>
+                              <td className="px-3 py-2">
+                                {row.status === 'not-found' ? (
+                                  <span className="text-red-600">Not in draw (check name / withdrew)</span>
+                                ) : (
+                                  <>
+                                    {row.rounds.join(', ') || '—'}
+                                    {row.status === 'in-progress' && <span className="text-gray-500"> (still playing)</span>}
+                                  </>
+                                )}
+                              </td>
+                              <td className="px-3 py-2 text-right font-bold text-wta-purple">
+                                {row.status === 'not-found' ? '' : row.points}
+                              </td>
+                              <td className="px-3 py-2 text-gray-500">{row.existingRounds.join(', ') || '—'}</td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                    <p className="text-xs text-gray-500 mt-2">
+                      Highlighted rows will change. Players not found are left as they are.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => runImport(true)}
+                      disabled={importing || !importPreview.some(r => r.rounds.length > 0)}
+                      className="mt-3 bg-wta-purple text-white px-6 py-2 rounded-lg disabled:opacity-50"
+                    >
+                      {importing ? 'Applying...' : 'Apply Results'}
+                    </button>
+                  </div>
+                )}
+              </div>
+
               {/* Picks Summary */}
               {picks.length > 0 && (
                 <div className="bg-white p-6 rounded-lg shadow-md mb-8">
