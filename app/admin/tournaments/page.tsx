@@ -114,6 +114,7 @@ export default function AdminTournamentsPage() {
                 <option value="WTA_500">WTA 500</option>
                 <option value="WTA_1000">WTA 1000</option>
                 <option value="GRAND_SLAM">Grand Slam</option>
+                <option value="WTA_FINALS">WTA Finals</option>
               </select>
             </div>
             <div>

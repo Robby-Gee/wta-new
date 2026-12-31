@@ -76,7 +76,9 @@ export default async function PicksPage({
             <span className="text-2xl font-bold text-wta-purple ml-2">{budget} pts</span>
           </div>
           <div className="text-sm text-gray-600">
-            Required: {requiredPicks.mainDraw} main draw + {requiredPicks.qualifier} qualifier
+            {requiredPicks.qualifier > 0
+              ? `Required: ${requiredPicks.mainDraw} main draw + ${requiredPicks.qualifier} qualifier`
+              : `Required: ${requiredPicks.mainDraw} different players (no qualifier pick)`}
           </div>
         </div>
       </div>

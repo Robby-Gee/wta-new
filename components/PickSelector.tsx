@@ -44,7 +44,9 @@ export function PickSelector({
     existingPicks.filter(p => p.pickType === 'MAIN_DRAW').map(p => p.playerId)
   )
   const [selectedQualifier, setSelectedQualifier] = useState<string[]>(
-    existingPicks.filter(p => p.pickType === 'QUALIFIER').map(p => p.playerId)
+    requiredPicks.qualifier > 0
+      ? existingPicks.filter(p => p.pickType === 'QUALIFIER').map(p => p.playerId)
+      : []
   )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -175,6 +177,7 @@ export function PickSelector({
         </div>
       </div>
 
+      {requiredPicks.qualifier > 0 && (
       <div>
         <h2 className="text-xl font-semibold mb-4">
           Qualifier Picks ({selectedQualifier.length}/{requiredPicks.qualifier})
@@ -223,6 +226,7 @@ export function PickSelector({
           })}
         </div>
       </div>
+      )}
 
       <div className="md:col-span-2 bg-white p-4 rounded-lg shadow-md">
         <div className="flex justify-between items-center">

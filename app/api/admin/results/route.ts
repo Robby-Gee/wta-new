@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { ROUND_POINTS } from '@/lib/scoring'
+import { getRoundPointsTable } from '@/lib/scoring'
 
 export async function GET(request: Request) {
   const session = await getServerSession(authOptions)
@@ -37,7 +37,17 @@ export async function POST(request: Request) {
   try {
     const { tournamentId, playerId, round, won } = await request.json()
 
-    const pointsAwarded = won ? (ROUND_POINTS[round] || 0) : 0
+    const tournament = await prisma.tournament.findUnique({ where: { id: tournamentId } })
+    if (!tournament) {
+      return NextResponse.json({ error: 'Tournament not found' }, { status: 404 })
+    }
+
+    const roundPoints = getRoundPointsTable(tournament.level)
+    if (!(round in roundPoints)) {
+      return NextResponse.json({ error: `Invalid round ${round} for this tournament` }, { status: 400 })
+    }
+
+    const pointsAwarded = won ? roundPoints[round] : 0
 
     // Create the match record
     const match = await prisma.match.create({

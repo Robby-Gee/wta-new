@@ -40,6 +40,7 @@ enum TournamentLevel {
   WTA_500
   WTA_1000
   GRAND_SLAM
+  WTA_FINALS
 }
 
 enum TournamentStatus {

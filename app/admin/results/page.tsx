@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ROUND_POINTS } from '@/lib/scoring'
+import { getRoundPointsTable } from '@/lib/scoring'
 
 type Tournament = {
   id: string
@@ -53,7 +53,10 @@ export default function AdminResultsPage() {
   const [editingMatch, setEditingMatch] = useState<string | null>(null)
   const [playerSearch, setPlayerSearch] = useState('')
 
-  const rounds = Object.keys(ROUND_POINTS)
+  const selectedLevel = tournaments.find(t => t.id === selectedTournament)?.level ?? ''
+  const roundPoints = getRoundPointsTable(selectedLevel)
+  const rounds = Object.keys(roundPoints)
+  const defaultRound = rounds[0]
 
   useEffect(() => {
     fetchData()
@@ -62,6 +65,8 @@ export default function AdminResultsPage() {
   useEffect(() => {
     if (selectedTournament) {
       fetchMatches()
+      setFormData(f => ({ ...f, round: defaultRound }))
+      setEditingMatch(null)
     }
   }, [selectedTournament])
 
@@ -109,7 +114,7 @@ export default function AdminResultsPage() {
 
       if (res.ok) {
         fetchMatches()
-        setFormData({ playerId: '', round: 'R1', won: true })
+        setFormData({ playerId: '', round: defaultRound, won: true })
         setEditingMatch(null)
       }
     } else {
@@ -144,7 +149,7 @@ export default function AdminResultsPage() {
   }
 
   const handleCancelEdit = () => {
-    setFormData({ playerId: '', round: 'R1', won: true })
+    setFormData({ playerId: '', round: defaultRound, won: true })
     setEditingMatch(null)
   }
 
@@ -276,10 +281,15 @@ export default function AdminResultsPage() {
                     >
                       {rounds.map(r => (
                         <option key={r} value={r}>
-                          {r} ({ROUND_POINTS[r]} pts)
+                          {r} ({roundPoints[r]} pts)
                         </option>
                       ))}
                     </select>
+                    {selectedLevel === 'WTA_FINALS' && (
+                      <p className="text-xs text-gray-500 mt-1">
+                        Add one RR row per round-robin win, then one SF/F/W row for how far she got.
+                      </p>
+                    )}
                   </div>
                   <div>
                     <label className="block text-sm font-medium mb-1">Result</label>

@@ -34,11 +34,26 @@ export const ROUND_POINTS: Record<string, number> = {
   W: 24,   // Tournament win (champion)
 }
 
+// WTA Finals: 3 pts per round-robin win (one RR row per win),
+// plus the usual stage points for how far the player gets
+export const FINALS_ROUND_POINTS: Record<string, number> = {
+  RR: 3,   // Each round-robin win
+  SF: 14,  // Reached semis (lost SF)
+  F: 18,   // Final (runner-up)
+  W: 24,   // Tournament win (champion)
+}
+
+// Round points table for a tournament level
+export function getRoundPointsTable(level: string): Record<string, number> {
+  return level === 'WTA_FINALS' ? FINALS_ROUND_POINTS : ROUND_POINTS
+}
+
 // Points added to budget when tournament starts
 export const TOURNAMENT_ALLOWANCE = {
   WTA_500: 8,
   WTA_1000: 10,
   GRAND_SLAM: 12,
+  WTA_FINALS: 12,
 } as const
 
 // Required number of picks per tournament type
@@ -46,6 +61,7 @@ export const REQUIRED_PICKS = {
   WTA_500: { mainDraw: 1, qualifier: 1 },
   WTA_1000: { mainDraw: 2, qualifier: 1 },
   GRAND_SLAM: { mainDraw: 2, qualifier: 1 },
+  WTA_FINALS: { mainDraw: 2, qualifier: 0 }, // Two unique picks, no qualifier
 } as const
 
 // Starting budget for all players
@@ -86,8 +102,8 @@ export function calculateBudget(
 }
 
 // Get points for a specific round
-export function getPointsForRound(round: string): number {
-  return ROUND_POINTS[round] ?? 0
+export function getPointsForRound(round: string, level: string = ''): number {
+  return getRoundPointsTable(level)[round] ?? 0
 }
 
 // Calculate cumulative points for a player's tournament run

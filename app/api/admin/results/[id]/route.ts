@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { ROUND_POINTS } from '@/lib/scoring'
+import { getRoundPointsTable } from '@/lib/scoring'
 
 export async function PATCH(
   request: Request,
@@ -26,8 +26,14 @@ export async function PATCH(
       return NextResponse.json({ error: 'Match not found' }, { status: 404 })
     }
 
+    const tournament = await prisma.tournament.findUnique({ where: { id: oldMatch.tournamentId } })
+    const roundPoints = getRoundPointsTable(tournament?.level ?? '')
+    if (!(round in roundPoints)) {
+      return NextResponse.json({ error: `Invalid round ${round} for this tournament` }, { status: 400 })
+    }
+
     const oldPointsAwarded = oldMatch.pointsAwarded
-    const newPointsAwarded = won ? (ROUND_POINTS[round] || 0) : 0
+    const newPointsAwarded = won ? roundPoints[round] : 0
     const pointsDiff = newPointsAwarded - oldPointsAwarded
 
     // Update the match

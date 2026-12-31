@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { calculateBudget, QUALIFIER_COST } from '@/lib/scoring'
+import { calculateBudget, QUALIFIER_COST, REQUIRED_PICKS } from '@/lib/scoring'
 
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions)
@@ -25,6 +25,17 @@ export async function POST(request: Request) {
     // TODO: Change back to 'UPCOMING' only after backfilling existing picks
     if (tournament.status === 'COMPLETED') {
       return NextResponse.json({ error: 'Tournament has completed' }, { status: 400 })
+    }
+
+    const required = REQUIRED_PICKS[tournament.level as keyof typeof REQUIRED_PICKS]
+    if (mainDrawPicks.length > required.mainDraw || qualifierPicks.length > required.qualifier) {
+      return NextResponse.json(
+        { error: `This tournament allows ${required.mainDraw} main draw and ${required.qualifier} qualifier picks` },
+        { status: 400 }
+      )
+    }
+    if (new Set([...mainDrawPicks, ...qualifierPicks]).size !== mainDrawPicks.length + qualifierPicks.length) {
+      return NextResponse.json({ error: 'Each pick must be a different player' }, { status: 400 })
     }
 
     // Get all data needed for budget calculation

@@ -39,7 +39,8 @@ npm run build
 
 - Player costs based on WTA ranking (1-2: 13pts, 3-5: 11pts, etc.)
 - Round points: R1=0, R2=3, R3=6, R4=8, QF=10, SF=14, F=18, W=24
-- Tournament allowances: WTA 500=+8, WTA 1000=+10, Grand Slam=+12
+- Tournament allowances: WTA 500=+8, WTA 1000=+10, Grand Slam=+12, WTA Finals=+12
+- WTA Finals: 2 different main-draw picks, no qualifier. RR=3 per round-robin win (one row each), plus SF=14, F=18, W=24 stage points
 - Starting budget: 50 points
 
 ### Key Routes

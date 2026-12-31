@@ -92,6 +92,7 @@ function TournamentCard({
     WTA_500: 'bg-blue-100 text-blue-800',
     WTA_1000: 'bg-purple-100 text-purple-800',
     GRAND_SLAM: 'bg-yellow-100 text-yellow-800',
+    WTA_FINALS: 'bg-pink-100 text-pink-800',
   }
 
   return (
