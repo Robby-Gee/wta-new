@@ -5,5 +5,5 @@ import { withAuth } from 'next-auth/middleware'
 export default withAuth({ pages: { signIn: '/login' } })
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/tournaments/:path*', '/picks/:path*', '/leaderboard/:path*', '/seasons/:path*', '/admin/:path*'],
+  matcher: ['/dashboard/:path*', '/tournaments/:path*', '/picks/:path*', '/leaderboard/:path*', '/rankings/:path*', '/seasons/:path*', '/admin/:path*'],
 }
