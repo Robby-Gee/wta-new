@@ -61,6 +61,8 @@ model Tournament {
   qualifierPicksCloseAt DateTime?        // 24 hours after mainPicksCloseAt
   drawSize              Int?
   wikipediaTitle        String?          // the event's "– Women's singles" article
+  eventArticle          String?          @unique // the event's own Wikipedia article, e.g. "2027 Brisbane International"
+  city                  String?
   resultsPublishedAt    DateTime?
   resultsFinal          Boolean          @default(false) // final decided: event is finished
   createdAt             DateTime         @default(now())

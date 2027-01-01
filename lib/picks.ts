@@ -3,6 +3,7 @@ import { prisma } from './prisma'
 import { getPlayerCost, QUALIFIER_COST, REQUIRED_PICKS } from './scoring'
 import { cutoffPassed } from './season'
 import { getUserBudget } from './standings'
+import { qualifierOptions } from './qualifiers'
 
 export class PickError extends Error {}
 
@@ -71,6 +72,15 @@ export async function savePicks(opts: {
     const changed = before.join() !== after.join()
     if (changed && locked[type] && !asAdmin) {
       throw new PickError(`${type === 'MAIN_DRAW' ? 'Main-draw' : 'Qualifier'} picks have closed for ${t.name}`)
+    }
+  }
+
+  // A new qualifier pick must be someone on the qualifier list (from the Wikipedia draw, when it's available)
+  const newQualifiers = qualifier.filter(id => !existing.some(p => p.playerId === id && p.pickType === 'QUALIFIER'))
+  if (newQualifiers.length && !asAdmin) {
+    const { playerIds } = await qualifierOptions(t.wikipediaTitle)
+    if (playerIds && newQualifiers.some(id => !playerIds.includes(id))) {
+      throw new PickError('That player is already in the main draw, so she can\'t be your qualifier pick')
     }
   }
 

@@ -113,6 +113,22 @@ export default function AdminTournamentsPage() {
     <div className="max-w-5xl mx-auto py-8 px-4">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold">Tournaments</h1>
+        <div className="flex gap-2">
+        <button
+          onClick={async () => {
+            setSaving(true)
+            setMessage('Checking Wikipedia for tournament changes…')
+            const res = await fetch('/api/admin/tournaments/sync', { method: 'POST' })
+            const data = await res.json()
+            setMessage(data.status === 'failed' ? `Update failed: ${data.message}. Nothing was changed.` : data.message)
+            setSaving(false)
+            load()
+          }}
+          disabled={saving}
+          className="border border-wta-purple text-wta-purple px-4 py-2 rounded-lg disabled:opacity-50"
+        >
+          Update tournaments
+        </button>
         <button
           onClick={() => {
             setShowForm(!showForm)
@@ -123,9 +139,10 @@ export default function AdminTournamentsPage() {
         >
           {showForm ? 'Cancel' : 'Add tournament'}
         </button>
+        </div>
       </div>
 
-      {message && <p role="status" className="mb-4 text-sm bg-white border rounded-lg p-3">{message}</p>}
+      {message && <p role="status" className="mb-4 text-sm bg-white border rounded-lg p-3 whitespace-pre-line">{message}</p>}
 
       {showForm && (
         <form onSubmit={submit} className="bg-white p-6 rounded-lg shadow-md mb-8 grid md:grid-cols-2 gap-4">

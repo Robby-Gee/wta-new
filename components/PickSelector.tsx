@@ -37,6 +37,9 @@ type Props = {
   extraBody?: Record<string, string>
   afterSaveHref?: string
   ignoreLocks?: boolean
+  // Who can be picked as a qualifier (null = anyone), and a line explaining it
+  qualifierPlayerIds?: string[] | null
+  qualifierNote?: string
 }
 
 export function PickSelector({
@@ -51,7 +54,10 @@ export function PickSelector({
   extraBody = {},
   afterSaveHref = '/dashboard',
   ignoreLocks = false,
+  qualifierPlayerIds = null,
+  qualifierNote = '',
 }: Props) {
+  const qualifierAllowed = qualifierPlayerIds ? new Set(qualifierPlayerIds) : null
   const lockMain = mainLocked && !ignoreLocks
   const lockQual = qualifierLocked && !ignoreLocks
   const router = useRouter()
@@ -76,8 +82,9 @@ export function PickSelector({
     (p.country && p.country.toLowerCase().includes(mainDrawSearch.toLowerCase()))
   )
   const qualifierPlayers = players.filter(p =>
-    p.name.toLowerCase().includes(qualifierSearch.toLowerCase()) ||
-    (p.country && p.country.toLowerCase().includes(qualifierSearch.toLowerCase()))
+    (!qualifierAllowed || qualifierAllowed.has(p.id) || selectedQualifier.includes(p.id)) &&
+    (p.name.toLowerCase().includes(qualifierSearch.toLowerCase()) ||
+    (p.country && p.country.toLowerCase().includes(qualifierSearch.toLowerCase())))
   )
 
   // Calculate cost: main draw uses player cost, qualifiers always cost 3
@@ -200,6 +207,7 @@ export function PickSelector({
         <h2 className="text-xl font-semibold mb-4">
           Qualifier Picks ({selectedQualifier.length}/{requiredPicks.qualifier}){lockQual && ' · closed'}
         </h2>
+        {qualifierNote && <p className="text-sm text-gray-500 -mt-2 mb-3">{qualifierNote}</p>}
         <input
           type="text"
           placeholder="Search players..."

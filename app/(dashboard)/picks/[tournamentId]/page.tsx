@@ -7,6 +7,7 @@ import { cutoffPassed, eventPhase } from '@/lib/season'
 import { displayName, getUserBudget } from '@/lib/standings'
 import { formatDate, formatDateTime, timeUntil } from '@/lib/dates'
 import { PickSelector } from '@/components/PickSelector'
+import { qualifierOptions } from '@/lib/qualifiers'
 
 export const dynamic = 'force-dynamic'
 
@@ -40,6 +41,7 @@ export default async function PicksPage({ params }: { params: { tournamentId: st
     }),
     tournament.season.status === 'ACTIVE' ? getUserBudget(userId, tournament.seasonId) : Promise.resolve(0),
   ])
+  const qualifiers = requiredPicks.qualifier > 0 && !qualLocked ? await qualifierOptions(tournament.wikipediaTitle) : { playerIds: null, note: '' }
 
   const byMember = new Map<string, { name: string; picks: typeof everyonesPicks }>()
   for (const p of everyonesPicks) {
@@ -90,6 +92,8 @@ export default async function PicksPage({ params }: { params: { tournamentId: st
             requiredPicks={requiredPicks}
             mainLocked={mainLocked}
             qualifierLocked={qualLocked}
+            qualifierPlayerIds={qualifiers.playerIds}
+            qualifierNote={qualifiers.note}
           />
         </>
       )}
