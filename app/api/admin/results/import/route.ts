@@ -65,27 +65,40 @@ export async function POST(request: Request) {
 
     // Apply: only players with something to record (not-found players are left untouched)
     const toApply = preview.filter(p => p.rounds.length > 0)
-    await prisma.$transaction(async tx => {
-      for (const p of toApply) {
-        await tx.match.deleteMany({ where: { tournamentId, playerId: p.playerId } })
-        await tx.match.createMany({
-          data: p.rounds.map(round => ({
-            tournamentId,
-            playerId: p.playerId,
-            round,
-            won: true,
-            pointsAwarded: roundPoints[round] ?? 0,
-          })),
-        })
-        const picks = tournament.picks.filter(pk => pk.playerId === p.playerId)
-        for (const pick of picks) {
-          const diff = p.points - pick.pointsEarned
-          if (diff === 0) continue
-          await tx.pick.update({ where: { id: pick.id }, data: { pointsEarned: p.points } })
-          await tx.user.update({ where: { id: pick.userId }, data: { totalPoints: { increment: diff } } })
-        }
-      }
-    })
+    // Batch everything into as few queries as possible so the transaction stays quick
+    const pointsByPlayer = new Map(toApply.map(p => [p.playerId, p.points]))
+    const pickUpdates = tournament.picks
+      .filter(pk => pointsByPlayer.has(pk.playerId) && pointsByPlayer.get(pk.playerId) !== pk.pointsEarned)
+      .map(pk => ({ pick: pk, points: pointsByPlayer.get(pk.playerId)! }))
+    const userDiffs = new Map<string, number>()
+    for (const { pick, points } of pickUpdates) {
+      userDiffs.set(pick.userId, (userDiffs.get(pick.userId) ?? 0) + points - pick.pointsEarned)
+    }
+
+    await prisma.$transaction(
+      [
+        prisma.match.deleteMany({ where: { tournamentId, playerId: { in: toApply.map(p => p.playerId) } } }),
+        prisma.match.createMany({
+          data: toApply.flatMap(p =>
+            p.rounds.map(round => ({
+              tournamentId,
+              playerId: p.playerId,
+              round,
+              won: true,
+              pointsAwarded: roundPoints[round] ?? 0,
+            }))
+          ),
+        }),
+        ...pickUpdates.map(({ pick, points }) =>
+          prisma.pick.update({ where: { id: pick.id }, data: { pointsEarned: points } })
+        ),
+        ...Array.from(userDiffs.entries())
+          .filter(([, diff]) => diff !== 0)
+          .map(([userId, diff]) =>
+            prisma.user.update({ where: { id: userId }, data: { totalPoints: { increment: diff } } })
+          ),
+      ]
+    )
 
     return NextResponse.json({ preview, applied: toApply.length })
   } catch (error) {
