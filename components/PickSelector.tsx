@@ -1,258 +1,225 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-type Player = {
-  id: string
-  name: string
-  country: string | null
-  wtaRanking: number
-  cost: number
-}
-
-type Pick = {
-  id: string
-  playerId: string
-  pickType: string
-  costPaid: number
-}
-
-type Tournament = {
-  id: string
-  name: string
-  level: string
-}
+type Player = { id: string; name: string; country: string | null; wtaRanking: number; cost: number }
+type Pick = { id: string; playerId: string; pickType: string; costPaid: number }
+type Tab = 'MAIN_DRAW' | 'QUALIFIER'
 
 type Props = {
-  tournament: Tournament
+  tournament: { id: string; name: string; level: string }
   players: Player[]
   existingPicks: Pick[]
   budget: number
   requiredPicks: { mainDraw: number; qualifier: number }
+  mainLocked?: boolean
+  qualifierLocked?: boolean
+  // Admin entry for a member: post here instead, with extra fields, and where to go afterwards
+  submitUrl?: string
+  extraBody?: Record<string, string>
+  afterSaveHref?: string
+  ignoreLocks?: boolean
+  // Who can be picked as a qualifier (null = anyone), and a line explaining it
+  qualifierPlayerIds?: string[] | null
+  qualifierNote?: string
 }
 
+const QUALIFIER_COST = 3
+const SHOW = 60 // players listed before searching
+
 export function PickSelector({
-  tournament,
-  players,
-  existingPicks,
-  budget,
-  requiredPicks,
+  tournament, players, existingPicks, budget, requiredPicks,
+  mainLocked = false, qualifierLocked = false,
+  submitUrl = '/api/picks', extraBody = {}, afterSaveHref = '/dashboard', ignoreLocks = false,
+  qualifierPlayerIds = null, qualifierNote = '',
 }: Props) {
   const router = useRouter()
-  const [selectedMainDraw, setSelectedMainDraw] = useState<string[]>(
-    existingPicks.filter(p => p.pickType === 'MAIN_DRAW').map(p => p.playerId)
-  )
-  const [selectedQualifier, setSelectedQualifier] = useState<string[]>(
-    requiredPicks.qualifier > 0
-      ? existingPicks.filter(p => p.pickType === 'QUALIFIER').map(p => p.playerId)
-      : []
-  )
+  const locked: Record<Tab, boolean> = { MAIN_DRAW: mainLocked && !ignoreLocks, QUALIFIER: qualifierLocked && !ignoreLocks }
+  const [main, setMain] = useState(existingPicks.filter(p => p.pickType === 'MAIN_DRAW').map(p => p.playerId))
+  const [qual, setQual] = useState(requiredPicks.qualifier > 0 ? existingPicks.filter(p => p.pickType === 'QUALIFIER').map(p => p.playerId) : [])
+  const [tab, setTab] = useState<Tab>(locked.MAIN_DRAW && requiredPicks.qualifier > 0 ? 'QUALIFIER' : 'MAIN_DRAW')
+  const [search, setSearch] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const [mainDrawSearch, setMainDrawSearch] = useState('')
-  const [qualifierSearch, setQualifierSearch] = useState('')
 
-  const QUALIFIER_COST = 3 // Fixed cost for qualifier picks
+  const byId = useMemo(() => new Map(players.map(p => [p.id, p])), [players])
+  const qualifierAllowed = qualifierPlayerIds ? new Set(qualifierPlayerIds) : null
+  // A pick already made keeps the cost it was made at
+  const costOf = (id: string, type: Tab) =>
+    existingPicks.find(p => p.playerId === id && p.pickType === type)?.costPaid ?? (type === 'QUALIFIER' ? QUALIFIER_COST : byId.get(id)?.cost ?? 0)
 
-  // Filter players based on search
-  const mainDrawPlayers = players.filter(p =>
-    p.name.toLowerCase().includes(mainDrawSearch.toLowerCase()) ||
-    (p.country && p.country.toLowerCase().includes(mainDrawSearch.toLowerCase()))
+  const selected = tab === 'MAIN_DRAW' ? main : qual
+  const setSelected = tab === 'MAIN_DRAW' ? setMain : setQual
+  const limit = tab === 'MAIN_DRAW' ? requiredPicks.mainDraw : requiredPicks.qualifier
+  const spend = main.reduce((s, id) => s + costOf(id, 'MAIN_DRAW'), 0) + qual.reduce((s, id) => s + costOf(id, 'QUALIFIER'), 0)
+  const available = budget + existingPicks.reduce((s, p) => s + p.costPaid, 0)
+  const left = available - spend
+  const still = [
+    requiredPicks.mainDraw - main.length > 0 ? `${requiredPicks.mainDraw - main.length} main draw` : '',
+    requiredPicks.qualifier - qual.length > 0 ? `${requiredPicks.qualifier - qual.length} qualifier` : '',
+  ].filter(Boolean)
+
+  const q = search.trim().toLowerCase()
+  const pool = players.filter(p =>
+    tab === 'QUALIFIER' ? !qualifierAllowed || qualifierAllowed.has(p.id) || qual.includes(p.id) : true
   )
-  const qualifierPlayers = players.filter(p =>
-    p.name.toLowerCase().includes(qualifierSearch.toLowerCase()) ||
-    (p.country && p.country.toLowerCase().includes(qualifierSearch.toLowerCase()))
-  )
+  const matches = pool.filter(p => !q || p.name.toLowerCase().includes(q) || p.country?.toLowerCase() === q)
+  const shown = q ? matches.slice(0, 200) : matches.slice(0, SHOW)
 
-  // Calculate cost: main draw uses player cost, qualifiers always cost 3
-  const mainDrawCost = selectedMainDraw.reduce((sum, id) => {
-    const player = players.find(p => p.id === id)
-    return sum + (player?.cost || 0)
-  }, 0)
-  const qualifierCost = selectedQualifier.length * QUALIFIER_COST
-  const selectedCost = mainDrawCost + qualifierCost
-
-  const existingCost = existingPicks.reduce((sum, p) => sum + p.costPaid, 0)
-  const availableBudget = budget + existingCost
-
-  const toggleMainDraw = (playerId: string) => {
-    if (selectedMainDraw.includes(playerId)) {
-      setSelectedMainDraw(prev => prev.filter(id => id !== playerId))
-    } else if (selectedMainDraw.length < requiredPicks.mainDraw) {
-      setSelectedMainDraw(prev => [...prev, playerId])
-    }
+  const toggle = (id: string) => {
+    if (locked[tab]) return
+    setError('')
+    if (selected.includes(id)) setSelected(selected.filter(x => x !== id))
+    else if (selected.length < limit) setSelected([...selected, id])
+    else if (limit === 1) setSelected([id]) // swap the single pick
   }
 
-  const toggleQualifier = (playerId: string) => {
-    if (selectedQualifier.includes(playerId)) {
-      setSelectedQualifier(prev => prev.filter(id => id !== playerId))
-    } else if (selectedQualifier.length < requiredPicks.qualifier) {
-      setSelectedQualifier(prev => [...prev, playerId])
-    }
-  }
-
-  const handleSubmit = async () => {
-    if (selectedCost > availableBudget) {
-      setError('Not enough budget for these picks')
-      return
-    }
-
+  const save = async () => {
     setSaving(true)
     setError('')
-
     try {
-      const res = await fetch('/api/picks', {
+      const res = await fetch(submitUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tournamentId: tournament.id,
-          mainDrawPicks: selectedMainDraw,
-          qualifierPicks: selectedQualifier,
-        }),
+        body: JSON.stringify({ ...extraBody, tournamentId: tournament.id, mainDrawPicks: main, qualifierPicks: qual }),
       })
-
-      if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error || 'Failed to save picks')
-      }
-
-      router.push('/dashboard')
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Could not save your picks')
+      router.push(afterSaveHref)
       router.refresh()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save picks')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save your picks')
     } finally {
       setSaving(false)
     }
   }
 
-  return (
-    <div className="grid md:grid-cols-2 gap-8">
-      <div>
-        <h2 className="text-xl font-semibold mb-4">
-          Main Draw Picks ({selectedMainDraw.length}/{requiredPicks.mainDraw})
-        </h2>
-        <input
-          type="text"
-          placeholder="Search players..."
-          value={mainDrawSearch}
-          onChange={e => setMainDrawSearch(e.target.value)}
-          className="w-full px-3 py-2 border rounded-lg mb-3"
-        />
-        <div className="space-y-2 max-h-[500px] overflow-y-auto">
-          {mainDrawPlayers.map(player => {
-            const isSelected = selectedMainDraw.includes(player.id)
-            const isPickedAsQualifier = selectedQualifier.includes(player.id)
-            const canAfford = player.cost <= availableBudget - selectedCost + (isSelected ? player.cost : 0)
-            const isFull = selectedMainDraw.length >= requiredPicks.mainDraw && !isSelected
-
-            return (
-              <button
-                key={player.id}
-                onClick={() => toggleMainDraw(player.id)}
-                disabled={!isSelected && (isFull || !canAfford || isPickedAsQualifier)}
-                className={`w-full p-3 rounded-lg text-left flex justify-between items-center transition ${
-                  isSelected
-                    ? 'bg-wta-purple text-white'
-                    : isPickedAsQualifier
-                    ? 'bg-pink-50 text-gray-400 cursor-not-allowed'
-                    : isFull || !canAfford
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                    : 'bg-white hover:bg-gray-50 border'
-                }`}
-              >
-                <div>
-                  <div className="font-medium">{player.name}</div>
-                  <div className={`text-sm ${isSelected ? 'text-white/70' : 'text-gray-500'}`}>
-                    Rank #{player.wtaRanking} {player.country && `• ${player.country}`}
-                    {isPickedAsQualifier && ' • Picked as Qualifier'}
-                  </div>
-                </div>
-                <div className={`font-bold ${isSelected ? 'text-white' : 'text-wta-purple'}`}>
-                  {player.cost} pts
-                </div>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {requiredPicks.qualifier > 0 && (
-      <div>
-        <h2 className="text-xl font-semibold mb-4">
-          Qualifier Picks ({selectedQualifier.length}/{requiredPicks.qualifier})
-        </h2>
-        <input
-          type="text"
-          placeholder="Search players..."
-          value={qualifierSearch}
-          onChange={e => setQualifierSearch(e.target.value)}
-          className="w-full px-3 py-2 border rounded-lg mb-3"
-        />
-        <div className="space-y-2 max-h-[500px] overflow-y-auto">
-          {qualifierPlayers.map(player => {
-            const isSelected = selectedQualifier.includes(player.id)
-            const isPickedAsMainDraw = selectedMainDraw.includes(player.id)
-            const canAfford = QUALIFIER_COST <= availableBudget - selectedCost + (isSelected ? QUALIFIER_COST : 0)
-            const isFull = selectedQualifier.length >= requiredPicks.qualifier && !isSelected
-
-            return (
-              <button
-                key={player.id}
-                onClick={() => toggleQualifier(player.id)}
-                disabled={!isSelected && (isFull || !canAfford || isPickedAsMainDraw)}
-                className={`w-full p-3 rounded-lg text-left flex justify-between items-center transition ${
-                  isSelected
-                    ? 'bg-wta-pink text-white'
-                    : isPickedAsMainDraw
-                    ? 'bg-purple-50 text-gray-400 cursor-not-allowed'
-                    : isFull || !canAfford
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                    : 'bg-white hover:bg-gray-50 border'
-                }`}
-              >
-                <div>
-                  <div className="font-medium">{player.name}</div>
-                  <div className={`text-sm ${isSelected ? 'text-white/70' : 'text-gray-500'}`}>
-                    Rank #{player.wtaRanking} {player.country && `• ${player.country}`}
-                    {isPickedAsMainDraw && ' • Picked as Main Draw'}
-                  </div>
-                </div>
-                <div className={`font-bold ${isSelected ? 'text-white' : 'text-wta-pink'}`}>
-                  {QUALIFIER_COST} pts
-                </div>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-      )}
-
-      <div className="md:col-span-2 bg-white p-4 rounded-lg shadow-md">
-        <div className="flex justify-between items-center">
-          <div>
-            <div className="text-sm text-gray-500">Total Cost</div>
-            <div className={`text-2xl font-bold ${selectedCost > availableBudget ? 'text-red-600' : 'text-green-600'}`}>
-              {selectedCost} pts
-            </div>
-            {selectedCost > availableBudget && (
-              <div className="text-sm text-red-600">Over budget by {selectedCost - availableBudget} pts</div>
-            )}
+  const slot = (type: Tab, id: string | undefined, key: string) => {
+    const p = id ? byId.get(id) : undefined
+    const label = type === 'MAIN_DRAW' ? 'Main draw' : 'Qualifier'
+    return (
+      <li key={key} className={`rounded-md px-4 py-3 ${p ? 'border border-muted/40' : 'border border-dashed border-muted/50'}`}>
+        <div className="text-sm text-muted">{label}</div>
+        {p ? (
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold">{p.name}</span>
+            <span className="flex items-center gap-3">
+              <span className="font-medium">{costOf(p.id, type)}</span>
+              {!locked[type] && (
+                <button
+                  type="button"
+                  aria-label={`Remove ${p.name}`}
+                  onClick={() => (type === 'MAIN_DRAW' ? setMain(main.filter(x => x !== p.id)) : setQual(qual.filter(x => x !== p.id)))}
+                  className="text-xl leading-none px-1"
+                >
+                  ×
+                </button>
+              )}
+            </span>
           </div>
+        ) : (
+          <div className="text-muted">{locked[type] ? 'Closed' : 'Empty'}</div>
+        )}
+      </li>
+    )
+  }
 
-          {error && (
-            <div className="text-red-600 text-sm">{error}</div>
-          )}
+  const tabs: { id: Tab; label: string; n: number; of: number }[] = [
+    { id: 'MAIN_DRAW', label: 'Main draw', n: main.length, of: requiredPicks.mainDraw },
+    ...(requiredPicks.qualifier > 0 ? [{ id: 'QUALIFIER' as Tab, label: 'Qualifier', n: qual.length, of: requiredPicks.qualifier }] : []),
+  ]
 
-          <button
-            onClick={handleSubmit}
-            disabled={saving || selectedCost > availableBudget}
-            className="bg-wta-purple text-white px-8 py-3 rounded-lg font-semibold hover:bg-purple-800 transition disabled:opacity-50"
-          >
-            {saving ? 'Saving...' : 'Save Picks'}
-          </button>
+  return (
+    <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
+      <div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+          <div role="tablist" aria-label="Pick type" className="inline-flex rounded-md border border-ink overflow-hidden self-start">
+            {tabs.map(t => (
+              <button
+                key={t.id}
+                role="tab"
+                aria-selected={tab === t.id}
+                onClick={() => { setTab(t.id); setSearch('') }}
+                className={`px-5 py-3 font-medium ${tab === t.id ? 'bg-ink text-white' : 'bg-white'}`}
+              >
+                {t.label} {t.n}/{t.of}
+                {locked[t.id] && <span className="sr-only"> (closed)</span>}
+              </button>
+            ))}
+          </div>
+          <label className="flex-1">
+            <span className="label block mb-1">Search players</span>
+            <input className="input" value={search} onChange={e => setSearch(e.target.value)} placeholder="Name or country code" />
+          </label>
         </div>
+
+        <p className="label mt-5 mb-4">
+          {locked[tab]
+            ? `${tab === 'MAIN_DRAW' ? 'Main-draw' : 'Qualifier'} picks have closed.`
+            : tab === 'QUALIFIER'
+            ? `${qualifierNote || 'Pick someone coming through qualifying.'} A qualifier pick costs ${QUALIFIER_COST}.`
+            : 'Ordered by ranking. Higher-ranked players cost more.'}
+        </p>
+
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {shown.map(p => {
+            const isPicked = selected.includes(p.id)
+            const inOther = (tab === 'MAIN_DRAW' ? qual : main).includes(p.id)
+            const cost = tab === 'QUALIFIER' ? QUALIFIER_COST : p.cost
+            const tooDear = !isPicked && cost > left + (limit === 1 && selected[0] ? costOf(selected[0], tab) : 0)
+            const full = !isPicked && selected.length >= limit && limit !== 1
+            const disabled = locked[tab] || inOther || tooDear || full
+            return (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  onClick={() => toggle(p.id)}
+                  disabled={disabled && !isPicked}
+                  aria-pressed={isPicked}
+                  className={`w-full rounded-md border px-5 py-4 text-left flex items-center gap-4 ${
+                    isPicked ? 'border-ink bg-you-row' : 'border-line bg-white hover:border-muted/60'
+                  } disabled:cursor-not-allowed disabled:opacity-45`}
+                >
+                  <span className="w-8 text-muted">{p.wtaRanking}</span>
+                  <span className="flex-1 min-w-0">
+                    <span className="font-semibold">{p.name}</span>
+                    {p.country && <span className="text-muted text-sm"> {p.country}</span>}
+                    {inOther && <span className="block text-xs text-muted">Picked as {tab === 'MAIN_DRAW' ? 'qualifier' : 'main draw'}</span>}
+                  </span>
+                  {isPicked && <span className="text-sm">Picked</span>}
+                  <span className="text-lg font-semibold w-6 text-right">{cost}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        {!q && matches.length > SHOW && <p className="label mt-4">Showing the top {SHOW}. Search to find anyone else.</p>}
+        {q && matches.length === 0 && <p className="label mt-4">No players match “{search}”.</p>}
       </div>
+
+      <aside className="lg:sticky lg:top-6 self-start card p-6">
+        <h2 className="text-xl mb-5">Your picks</h2>
+        <ul className="space-y-3">
+          {Array.from({ length: requiredPicks.mainDraw }, (_, i) => slot('MAIN_DRAW', main[i], `m${i}`))}
+          {Array.from({ length: requiredPicks.qualifier }, (_, i) => slot('QUALIFIER', qual[i], `q${i}`))}
+        </ul>
+        <dl className="mt-6 space-y-2">
+          <div className="flex justify-between"><dt>Budget</dt><dd className="font-medium">{available}</dd></div>
+          <div className="flex justify-between"><dt>These picks</dt><dd className="font-medium">{spend}</dd></div>
+          <div className="flex justify-between items-baseline border-t border-line pt-3">
+            <dt className="font-semibold">Left after</dt>
+            <dd className={`text-3xl font-semibold ${left < 0 ? 'text-loss' : ''}`}>{left}</dd>
+          </div>
+        </dl>
+        <button onClick={save} disabled={saving || left < 0 || (locked.MAIN_DRAW && locked.QUALIFIER)} className="btn w-full mt-6 py-3.5 text-lg">
+          {saving ? 'Saving…' : 'Save picks'}
+        </button>
+        {error && <p role="alert" className="mt-3 text-sm text-loss">{error}</p>}
+        <p className="label mt-3">
+          {left < 0 ? `Over budget by ${-left}.` : still.length ? `Still to pick: ${still.join(' and ')}.` : 'All picks made. You can change them until the cutoff.'}
+        </p>
+      </aside>
     </div>
   )
 }

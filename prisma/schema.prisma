@@ -3,38 +3,77 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
   url       = env("DATABASE_URL") // transaction pooler (6543) for the app
   directUrl = env("DIRECT_URL")   // session pooler (5432) for prisma db push
 }
 
 model User {
-  id                    String    @id @default(cuid())
-  email                 String    @unique
+  id                    String        @id @default(cuid())
+  email                 String        @unique
   name                  String?
   password              String?
   image                 String?
-  isAdmin               Boolean   @default(false)
-  hiddenFromLeaderboard Boolean   @default(false)
-  totalPoints           Int       @default(0)
-  startingPoints        Int       @default(0)
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  isAdmin               Boolean       @default(false)
+  hiddenFromLeaderboard Boolean       @default(false)
+  // 2026 only: legacy running totals. Seasons from 2027 are computed from EventResult.
+  totalPoints           Int           @default(0)
+  startingPoints        Int           @default(0)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
   picks                 Pick[]
+  picksEntered          Pick[]        @relation("PickEnteredBy")
+  eventResults          EventResult[]
+  pickAudits            PickAudit[]   @relation("PickAuditUser")
+  pickAuditsActed       PickAudit[]   @relation("PickAuditActor")
+}
+
+model Season {
+  id             String        @id @default(cuid())
+  year           Int           @unique
+  startingPoints Int           @default(50)
+  // 1 = 2026 rules (points for the round reached), 2 = 2027 rules (3 per win + one bonus)
+  scoringVersion Int
+  status         SeasonStatus  @default(ACTIVE)
+  tournaments    Tournament[]
+  createdAt      DateTime      @default(now())
+}
+
+enum SeasonStatus {
+  ACTIVE
+  ARCHIVED // read-only: no picks, results or rescoring
 }
 
 model Tournament {
-  id              String           @id @default(cuid())
-  name            String
-  level           TournamentLevel
-  startDate       DateTime
-  endDate         DateTime
-  status          TournamentStatus @default(UPCOMING)
-  pointsAllowance Int
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-  picks           Pick[]
-  matches         Match[]
+  id                    String           @id @default(cuid())
+  season                Season           @relation(fields: [seasonId], references: [id])
+  seasonId              String
+  name                  String
+  level                 TournamentLevel
+  startDate             DateTime         // main draw start (date)
+  endDate               DateTime
+  // 2026 only: set by hand. From 2027 status is worked out from the cutoffs and results.
+  status                TournamentStatus @default(UPCOMING)
+  pointsAllowance       Int
+  venueTimezone         String?          // IANA, e.g. "Australia/Brisbane"
+  datesConfirmed        Boolean          @default(false)
+  mainPicksCloseAt      DateTime?        // 00:00 venue time on main draw start day
+  qualifierPicksCloseAt DateTime?        // 24 hours after mainPicksCloseAt
+  drawSize              Int?
+  wikipediaTitle        String?          // the event's "– Women's singles" article
+  eventArticle          String?          @unique // the event's own Wikipedia article, e.g. "2027 Brisbane International"
+  city                  String?
+  resultsPublishedAt    DateTime?
+  resultsFinal          Boolean          @default(false) // final decided: event is finished
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+  picks                 Pick[]
+  matches               Match[]
+  results               PlayerResult[]
+  eventResults          EventResult[]
+  pickAudits            PickAudit[]
+
+  @@index([seasonId])
 }
 
 enum TournamentLevel {
@@ -51,15 +90,37 @@ enum TournamentStatus {
 }
 
 model Player {
-  id          String   @id @default(cuid())
+  id          String         @id @default(cuid())
   name        String
   country     String?
   wtaRanking  Int
   cost        Int
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
   picks       Pick[]
   matches     Match[]
+  results     PlayerResult[]
+  rankings    Ranking[]
+  aliases     PlayerAlias[]
+}
+
+model PlayerAlias {
+  id       String @id @default(cuid())
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  playerId String
+  alias    String @unique // normalised name, see lib/names.ts
+}
+
+// One row per player per rankings edition, so costs can be taken from a given week
+model Ranking {
+  id          String   @id @default(cuid())
+  player      Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  playerId    String
+  rankingDate DateTime @db.Date
+  rank        Int
+
+  @@unique([playerId, rankingDate])
+  @@index([rankingDate])
 }
 
 model Pick {
@@ -73,6 +134,8 @@ model Pick {
   pickType     PickType
   pointsEarned Int        @default(0)
   costPaid     Int        @default(0)
+  enteredBy    User?      @relation("PickEnteredBy", fields: [enteredById], references: [id])
+  enteredById  String?    // set when an admin entered the pick for the member
   createdAt    DateTime   @default(now())
 
   @@unique([userId, tournamentId, playerId])
@@ -85,6 +148,22 @@ enum PickType {
   QUALIFIER
 }
 
+model PickAudit {
+  id           String     @id @default(cuid())
+  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  tournamentId String
+  user         User       @relation("PickAuditUser", fields: [userId], references: [id], onDelete: Cascade)
+  userId       String
+  actor        User       @relation("PickAuditActor", fields: [actorId], references: [id], onDelete: Cascade)
+  actorId      String
+  action       String     // e.g. "admin-set-picks"
+  detail       Json
+  createdAt    DateTime   @default(now())
+
+  @@index([tournamentId])
+}
+
+// 2026 results: one row per player giving the round reached (legacy scoring)
 model Match {
   id            String     @id @default(cuid())
   tournament    Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
@@ -99,4 +178,47 @@ model Match {
 
   @@index([tournamentId])
   @@index([playerId])
+}
+
+// 2027+ results: per player per event, built from the draw's match rows
+model PlayerResult {
+  id           String     @id @default(cuid())
+  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  tournamentId String
+  player       Player     @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  playerId     String
+  wins         Int        // main-draw match wins, walkovers included, byes excluded
+  furthest     String     // R1..R4, QF, SF, F, W, or RR (WTA Finals group)
+  inMainDraw   Boolean    @default(true)
+  cameThroughQualifying Boolean @default(false)
+  points       Int
+
+  @@unique([tournamentId, playerId])
+}
+
+// A member's frozen result for one event: earned - spent (missed = lowest result of those who picked)
+model EventResult {
+  id           String     @id @default(cuid())
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String
+  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  tournamentId String
+  spent        Int
+  earned       Int
+  net          Int
+  missed       Boolean    @default(false)
+
+  @@unique([userId, tournamentId])
+}
+
+model SyncRun {
+  id          String    @id @default(cuid())
+  job         String    // tournaments | rankings | results
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  status      String    // running | ok | failed | skipped
+  message     String?
+  rowsChanged Int       @default(0)
+
+  @@index([job, startedAt])
 }

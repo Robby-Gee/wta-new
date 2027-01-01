@@ -1,44 +1,18 @@
-import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
-import { authOptions } from '@/lib/auth'
-import Link from 'next/link'
+import { requireAdmin } from '@/lib/admin'
+import { AdminTabs } from '@/components/AdminTabs'
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  const session = await getServerSession(authOptions)
-
-  if (!session || !session.user.isAdmin) {
-    redirect('/')
-  }
-
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  if (!(await requireAdmin())) redirect('/')
   return (
-    <div>
-      <div className="bg-gray-800 text-white py-2">
-        <div className="container mx-auto px-4 flex items-center gap-6">
-          <span className="text-sm font-semibold">Admin Panel</span>
-          <nav className="flex gap-4 text-sm">
-            <Link href="/admin" className="hover:text-wta-pink">
-              Dashboard
-            </Link>
-            <Link href="/admin/tournaments" className="hover:text-wta-pink">
-              Tournaments
-            </Link>
-            <Link href="/admin/players" className="hover:text-wta-pink">
-              Players
-            </Link>
-            <Link href="/admin/results" className="hover:text-wta-pink">
-              Results
-            </Link>
-            <Link href="/admin/users" className="hover:text-wta-pink">
-              Users
-            </Link>
-          </nav>
+    <>
+      <div className="band">
+        <div className="wrap pt-10 md:pt-12">
+          <h1 className="text-3xl sm:text-[2.6rem] leading-tight mb-6">Admin</h1>
+          <AdminTabs />
         </div>
       </div>
       {children}
-    </div>
+    </>
   )
 }

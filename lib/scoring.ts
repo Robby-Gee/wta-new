@@ -48,6 +48,25 @@ export function getRoundPointsTable(level: string): Record<string, number> {
   return level === 'WTA_FINALS' ? FINALS_ROUND_POINTS : ROUND_POINTS
 }
 
+// 2026 name for the legacy table (kept so the 2026 season displays as it was scored)
+export const LEGACY_ROUND_POINTS_2026 = ROUND_POINTS
+
+// ---- 2027 scoring (scoringVersion 2) ----
+// 3 points per main-draw match won, plus ONE bonus for the furthest stage reached (bonuses don't stack).
+export const POINTS_PER_WIN = 3
+export const STAGE_BONUS = {
+  WTA_500: { SF: 1, F: 2, W: 4 },
+  WTA_1000: { SF: 2, F: 4, W: 8 },
+  GRAND_SLAM: { SF: 3, F: 6, W: 12 },
+  WTA_FINALS: { SF: 3, F: 6, W: 12 },
+} as const
+
+// furthest: the stage she reached (R1..R4, QF, SF, F = runner-up, W = title, RR = Finals group)
+export function scorePlayer2027(level: keyof typeof STAGE_BONUS, wins: number, furthest: string): number {
+  const bonuses = STAGE_BONUS[level] as Record<string, number>
+  return wins * POINTS_PER_WIN + (bonuses[furthest] ?? 0)
+}
+
 // Points added to budget when tournament starts
 export const TOURNAMENT_ALLOWANCE = {
   WTA_500: 8,

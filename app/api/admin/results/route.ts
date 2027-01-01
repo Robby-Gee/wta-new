@@ -1,96 +1,71 @@
 import { NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { getRoundPointsTable } from '@/lib/scoring'
+import { requireAdmin } from '@/lib/admin'
+import { fetchWikitext, parseDraw, wikiTitleFromInput, type ParsedDraw } from '@/lib/draw'
+import { buildPreview, publishResults, STAGES, type Override } from '@/lib/results'
+import { nameKey } from '@/lib/names'
 
-export async function GET(request: Request) {
-  const session = await getServerSession(authOptions)
+export const maxDuration = 30
 
-  if (!session?.user.isAdmin) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
-  const { searchParams } = new URL(request.url)
-  const tournamentId = searchParams.get('tournamentId')
-
-  if (!tournamentId) {
-    return NextResponse.json({ error: 'Tournament ID required' }, { status: 400 })
-  }
-
-  const matches = await prisma.match.findMany({
-    where: { tournamentId },
-    include: { player: true },
-    orderBy: { createdAt: 'desc' },
-  })
-
-  return NextResponse.json(matches)
-}
-
+// POST { tournamentId, title?, overrides?, action: 'preview' | 'publish' | 'alias', final?, drawName?, playerId? }
+//  preview: fetch the Wikipedia draw and return the check screen
+//  publish: same, then save it all in one transaction
+//  alias:   record that a name in the draw is one of our players, then preview again
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions)
-
-  if (!session?.user.isAdmin) {
+  if (!(await requireAdmin())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  const body = await request.json()
+  const { tournamentId, action = 'preview' } = body
+  const t = await prisma.tournament.findUnique({ where: { id: tournamentId }, include: { season: true } })
+  if (!t) return NextResponse.json({ error: 'Tournament not found' }, { status: 404 })
+  if (t.season.status !== 'ACTIVE') return NextResponse.json({ error: 'That season is archived and read-only' }, { status: 400 })
+
+  // Validate hand-entered results
+  const overrides: Record<string, Override> = {}
+  for (const [playerId, o] of Object.entries((body.overrides ?? {}) as Record<string, Override>)) {
+    const wins = Number(o?.wins)
+    if (!Number.isInteger(wins) || wins < 0 || wins > 8 || !STAGES.includes(o?.furthest as (typeof STAGES)[number])) {
+      return NextResponse.json({ error: 'Hand-entered results need wins (0-8) and a stage' }, { status: 400 })
+    }
+    overrides[playerId] = { wins, furthest: o.furthest }
+  }
+
+  if (action === 'alias') {
+    if (!body.drawName || !body.playerId) return NextResponse.json({ error: 'Choose a name and a player' }, { status: 400 })
+    await prisma.playerAlias.upsert({
+      where: { alias: nameKey(body.drawName) },
+      update: { playerId: body.playerId },
+      create: { alias: nameKey(body.drawName), playerId: body.playerId },
+    })
+  }
+
+  // Fetch the draw. If Wikipedia fails, say so plainly; the admin can still enter results by hand.
+  const title = body.title ? wikiTitleFromInput(String(body.title)) : t.wikipediaTitle
+  let draw: ParsedDraw | null = null
+  let drawError: string | null = null
+  if (title) {
+    try {
+      draw = parseDraw(await fetchWikitext(title), { roundRobin: t.level === 'WTA_FINALS' })
+      if (draw.players.length === 0) { drawError = `No draw found on "${title}" yet`; draw = null }
+      if (title !== t.wikipediaTitle) await prisma.tournament.update({ where: { id: t.id }, data: { wikipediaTitle: title } })
+    } catch (e) {
+      drawError = e instanceof Error ? e.message : 'Could not read the Wikipedia page'
+      await prisma.syncRun.create({ data: { job: 'results', status: 'failed', finishedAt: new Date(), message: `${t.name}: ${drawError}` } })
+    }
+  } else {
+    drawError = 'No Wikipedia page set for this tournament'
   }
 
   try {
-    const { tournamentId, playerId, round, won } = await request.json()
-
-    const tournament = await prisma.tournament.findUnique({ where: { id: tournamentId } })
-    if (!tournament) {
-      return NextResponse.json({ error: 'Tournament not found' }, { status: 404 })
+    const preview = await buildPreview(t.id, draw, overrides)
+    if (action === 'publish') {
+      await publishResults(preview, { final: !!body.final })
     }
-
-    const roundPoints = getRoundPointsTable(tournament.level)
-    if (!(round in roundPoints)) {
-      return NextResponse.json({ error: `Invalid round ${round} for this tournament` }, { status: 400 })
-    }
-
-    const pointsAwarded = won ? roundPoints[round] : 0
-
-    // Create the match record
-    const match = await prisma.match.create({
-      data: {
-        tournamentId,
-        playerId,
-        round,
-        won,
-        pointsAwarded,
-      },
-    })
-
-    // If the player won, update points for all users who picked this player
-    if (won) {
-      const picks = await prisma.pick.findMany({
-        where: {
-          tournamentId,
-          playerId,
-        },
-      })
-
-      // Update each pick's points
-      for (const pick of picks) {
-        await prisma.pick.update({
-          where: { id: pick.id },
-          data: {
-            pointsEarned: pick.pointsEarned + pointsAwarded,
-          },
-        })
-
-        // Also update the user's total points
-        await prisma.user.update({
-          where: { id: pick.userId },
-          data: {
-            totalPoints: { increment: pointsAwarded },
-          },
-        })
-      }
-    }
-
-    return NextResponse.json(match)
+    return NextResponse.json({ ...preview, title, drawError, published: action === 'publish' })
   } catch (error) {
-    console.error('Error recording result:', error)
-    return NextResponse.json({ error: 'Failed to record result' }, { status: 500 })
+    const message = error instanceof Error ? error.message : 'Failed'
+    return NextResponse.json({ error: message }, { status: 400 })
   }
 }

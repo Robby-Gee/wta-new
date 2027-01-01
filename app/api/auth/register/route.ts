@@ -6,11 +6,15 @@ export async function POST(request: Request) {
   try {
     const { email, password, name } = await request.json()
 
-    if (!email || !password) {
+    const displayName = typeof name === 'string' ? name.trim().slice(0, 30) : ''
+    if (!email || !password || !displayName) {
       return NextResponse.json(
-        { error: 'Email and password are required' },
+        { error: 'Display name, email and password are required' },
         { status: 400 }
       )
+    }
+    if (typeof password !== 'string' || password.length < 8) {
+      return NextResponse.json({ error: 'Password must be at least 8 characters' }, { status: 400 })
     }
 
     const existingUser = await prisma.user.findUnique({
@@ -30,15 +34,11 @@ export async function POST(request: Request) {
       data: {
         email,
         password: hashedPassword,
-        name: name || null,
+        name: displayName,
       },
     })
 
-    return NextResponse.json({
-      id: user.id,
-      email: user.email,
-      name: user.name,
-    })
+    return NextResponse.json({ id: user.id, name: user.name })
   } catch (error) {
     console.error('Registration error:', error)
     return NextResponse.json(

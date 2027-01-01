@@ -1,158 +1,105 @@
-import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { authOptions } from '@/lib/auth'
+import { prisma } from '@/lib/prisma'
+import { getSeasonStandings, rankOf } from '@/lib/standings'
+import { ScoringRules } from '@/components/ScoringRules'
+import { SeasonSwitch } from '@/components/SeasonSwitch'
 
-export default async function LeaderboardPage() {
+export const dynamic = 'force-dynamic'
+
+export default async function LeaderboardPage({ searchParams }: { searchParams: { season?: string } }) {
   const session = await getServerSession(authOptions)
+  const seasons = await prisma.season.findMany({ orderBy: { year: 'desc' } })
+  const season = searchParams.season
+    ? seasons.find(s => s.year === parseInt(searchParams.season!, 10))
+    : seasons.find(s => s.status === 'ACTIVE') ?? seasons[0]
+  if (!season) notFound()
 
-  const users = await prisma.user.findMany({
-    where: {
-      hiddenFromLeaderboard: false,
-    },
-    include: {
-      picks: true,
-    },
-  })
+  const archived = season.status === 'ARCHIVED'
+  const [standings, played] = await Promise.all([
+    getSeasonStandings(season.id),
+    archived
+      ? prisma.tournament.count({ where: { seasonId: season.id } })
+      : prisma.tournament.count({ where: { seasonId: season.id, resultsPublishedAt: { not: null } } }),
+  ])
+  const [first, second] = standings
+  const lead = first && second ? first.leaguePoints - second.leaguePoints : 0
+  const headline =
+    !first || played === 0
+      ? `Everyone starts on ${season.startingPoints}`
+      : archived
+      ? `${first.name} won ${season.year}${lead > 0 ? ` by ${lead}` : ''}`
+      : lead > 0
+      ? `${first.name} leads by ${lead}`
+      : `${standings.filter(s => s.leaguePoints === first.leaguePoints).map(s => s.name).join(' and ')} share the lead`
 
-  // Calculate stats for each user
-  const STARTING_BUDGET = 50
-  const leaderboard = users.map(user => {
-    const earnedPoints = user.picks.reduce((sum, pick) => sum + pick.pointsEarned, 0)
-    const startingPoints = (user as typeof user & { startingPoints: number }).startingPoints || 0
-    const totalSpent = user.picks.reduce((sum, pick) => sum + pick.costPaid, 0)
-    const totalPoints = STARTING_BUDGET + startingPoints + earnedPoints - totalSpent
-
-    return {
-      id: user.id,
-      name: user.name || user.email.split('@')[0],
-      email: user.email,
-      totalPoints,
-      earnedPoints,
-      startingPoints,
-      totalSpent,
-      pickCount: user.picks.length,
-    }
-  }).sort((a, b) => b.totalPoints - a.totalPoints)
+  // Distance from the starting points: gains go right of the line, losses left
+  const dist = standings.map(s => s.leaguePoints - season.startingPoints)
+  const maxUp = Math.max(1, ...dist)
+  const maxDown = Math.max(0, ...dist.map(d => -d))
+  const zero = (maxDown / (maxUp + maxDown)) * 100
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold mb-8">Leaderboard</h1>
-
-      {leaderboard.length === 0 ? (
-        <p className="text-gray-500 text-center py-8">
-          No players yet. Be the first to join!
-        </p>
-      ) : (
-        <div className="bg-white rounded-lg shadow-md overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-wta-purple text-white">
-              <tr>
-                <th className="px-4 py-3 text-left">Rank</th>
-                <th className="px-4 py-3 text-left">Player</th>
-                <th className="px-4 py-3 text-right">Points</th>
-                <th className="px-4 py-3 text-right">Picks</th>
-              </tr>
-            </thead>
-            <tbody>
-              {leaderboard.map((user, index) => {
-                const isCurrentUser = session?.user?.id === user.id
-                const rank = index + 1
-
-                return (
-                  <tr
-                    key={user.id}
-                    className={`border-b last:border-0 hover:bg-gray-50 transition-colors ${
-                      isCurrentUser ? 'bg-wta-purple/5 hover:bg-wta-purple/10' : ''
-                    }`}
-                  >
-                    <td className="px-4 py-3">
-                      <Link href={`/leaderboard/${user.id}`} className="block">
-                        <span className={`font-bold ${
-                          rank === 1 ? 'text-yellow-500' :
-                          rank === 2 ? 'text-gray-400' :
-                          rank === 3 ? 'text-amber-600' : ''
-                        }`}>
-                          {rank === 1 && '🥇 '}
-                          {rank === 2 && '🥈 '}
-                          {rank === 3 && '🥉 '}
-                          #{rank}
-                        </span>
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Link href={`/leaderboard/${user.id}`} className="block">
-                        <div className="font-medium">
-                          {user.name}
-                          {isCurrentUser && (
-                            <span className="ml-2 text-xs bg-wta-purple text-white px-2 py-0.5 rounded">
-                              You
-                            </span>
-                          )}
-                        </div>
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <Link href={`/leaderboard/${user.id}`} className="block">
-                        <span className="font-bold text-green-600">{user.totalPoints}</span>
-                        <span className="text-gray-400 text-sm ml-1">pts</span>
-                        {user.startingPoints > 0 && (
-                          <div className="text-xs text-gray-400">
-                            ({user.startingPoints} + {user.earnedPoints})
-                          </div>
-                        )}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3 text-right text-gray-500">
-                      <Link href={`/leaderboard/${user.id}`} className="block">
-                        {user.pickCount}
-                      </Link>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <div className="mt-8 bg-wta-purple/5 rounded-lg p-6">
-        <h2 className="text-lg font-semibold mb-4">Scoring Reminder</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-          <div>
-            <div className="text-gray-500">R1 Win</div>
-            <div className="font-bold">0 pts</div>
-          </div>
-          <div>
-            <div className="text-gray-500">R2 Win</div>
-            <div className="font-bold">3 pts</div>
-          </div>
-          <div>
-            <div className="text-gray-500">R3 Win</div>
-            <div className="font-bold">6 pts</div>
-          </div>
-          <div>
-            <div className="text-gray-500">R4 Win</div>
-            <div className="font-bold">8 pts</div>
-          </div>
-          <div>
-            <div className="text-gray-500">QF Win</div>
-            <div className="font-bold">10 pts</div>
-          </div>
-          <div>
-            <div className="text-gray-500">SF Win</div>
-            <div className="font-bold">14 pts</div>
-          </div>
-          <div>
-            <div className="text-gray-500">Final</div>
-            <div className="font-bold">18 pts</div>
-          </div>
-          <div>
-            <div className="text-gray-500">Champion</div>
-            <div className="font-bold">24 pts</div>
+    <>
+      <div className="band">
+        <div className="wrap flex flex-col gap-6 py-10 md:flex-row md:items-end md:justify-between md:py-14">
+          <h1 className="text-3xl sm:text-[2.6rem] leading-tight">{headline}</h1>
+          <div className="flex flex-col gap-3 md:items-end">
+            <SeasonSwitch seasons={seasons.map(s => s.year)} current={season.year} basePath="/leaderboard" />
+            <p className="text-muted">
+              {season.year} season, {played === 0 ? 'no results yet' : `after ${played} tournament${played === 1 ? '' : 's'}`}
+            </p>
           </div>
         </div>
       </div>
-    </div>
+
+      <div className="wrap py-10">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-line">
+              <th className="table-head py-3 px-3 w-16">Rank</th>
+              <th className="table-head py-3 px-3">Player</th>
+              <th className="table-head py-3 px-3 hidden sm:table-cell">Distance from the {season.startingPoints} everyone started on</th>
+              <th className="table-head py-3 px-3 text-right">Points</th>
+            </tr>
+          </thead>
+          <tbody>
+            {standings.map((s, i) => {
+              const isYou = session?.user?.id === s.userId
+              const d = dist[i]
+              const width = (Math.abs(d) / (maxUp + maxDown)) * 100
+              return (
+                <tr key={s.userId} className={`border-b border-line ${isYou ? 'bg-you-row' : ''}`}>
+                  <td className="py-5 px-3 font-medium">{rankOf(standings, s.userId)}</td>
+                  <td className="py-5 px-3">
+                    <Link href={`/leaderboard/${s.userId}?season=${season.year}`} className="link">{s.name}</Link>
+                    {isYou && <span className="sr-only"> (you)</span>}
+                  </td>
+                  <td className="py-5 px-3 hidden sm:table-cell w-1/2">
+                    <span className="sr-only">{d >= 0 ? '+' : ''}{d} from {season.startingPoints}</span>
+                    <div className="relative h-3" aria-hidden="true">
+                      <div className="absolute -inset-y-4 border-l border-muted" style={{ left: `${zero}%` }} />
+                      {d !== 0 && (
+                        <div
+                          className={`absolute h-3 ${isYou ? 'bg-you' : d > 0 ? 'bg-bar' : 'bg-loss-bar'} ${d > 0 ? 'rounded-r' : 'rounded-l'}`}
+                          style={d > 0 ? { left: `${zero}%`, width: `${width}%` } : { left: `${zero - width}%`, width: `${width}%` }}
+                        />
+                      )}
+                    </div>
+                  </td>
+                  <td className="py-5 px-3 text-right text-2xl font-medium">{s.leaguePoints}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+        {standings.length === 0 && <p className="text-muted py-6">No members yet.</p>}
+        {archived && <p className="text-muted mt-4">This season is finished and kept exactly as it was scored at the time.</p>}
+
+        <ScoringRules scoringVersion={season.scoringVersion} year={season.year} />
+      </div>
+    </>
   )
 }

@@ -2,17 +2,19 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { requireAdmin } from '@/lib/admin'
 import { getPlayerCost } from '@/lib/scoring'
 
 export async function PATCH(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  const session = await getServerSession(authOptions)
+  const admin = await requireAdmin()
 
-  if (!session?.user.isAdmin) {
+  if (!admin) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  const session = admin.session
 
   try {
     const { name, country, wtaRanking } = await request.json()
@@ -38,11 +40,12 @@ export async function DELETE(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  const session = await getServerSession(authOptions)
+  const admin = await requireAdmin()
 
-  if (!session?.user.isAdmin) {
+  if (!admin) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  const session = admin.session
 
   try {
     // Delete related records first

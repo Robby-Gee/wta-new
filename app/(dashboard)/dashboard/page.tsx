@@ -1,118 +1,185 @@
 import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { calculateBudget, STARTING_BUDGET } from '@/lib/scoring'
-import Link from 'next/link'
+import { getCurrentSeason, eventPhase } from '@/lib/season'
+import { getSeasonStandings, getUserBudget, rankOf } from '@/lib/standings'
+import { getUpcomingDeadlines } from '@/lib/deadlines'
+import { DeadlineBanner } from '@/components/DeadlineBanner'
+import { NetChart, type NetBar } from '@/components/NetChart'
+import { LEVEL_LABEL, dateRange, signed } from '@/lib/labels'
+import { formatDateTime } from '@/lib/dates'
+
+export const dynamic = 'force-dynamic'
+
+function ordinal(n: number) {
+  const s = ['th', 'st', 'nd', 'rd']
+  const v = n % 100
+  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`
+}
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions)
+  if (!session?.user?.id) redirect('/login')
+  const userId = session.user.id
 
-  if (!session) {
-    redirect('/login')
-  }
-
-  const [tournaments, picks] = await Promise.all([
+  const season = await getCurrentSeason()
+  const [budget, standings, deadlines, tournaments, lastSeason] = await Promise.all([
+    getUserBudget(userId, season.id),
+    getSeasonStandings(season.id),
+    getUpcomingDeadlines(userId),
     prisma.tournament.findMany({
+      where: { seasonId: season.id },
+      include: {
+        season: true,
+        picks: { where: { userId }, include: { player: true } },
+        eventResults: { where: { userId } },
+      },
       orderBy: { startDate: 'asc' },
     }),
-    prisma.pick.findMany({
-      where: { userId: session.user.id },
-      include: { player: true, tournament: true },
-    }),
+    prisma.season.findFirst({ where: { status: 'ARCHIVED' }, orderBy: { year: 'desc' } }),
   ])
+  const lastChampion = lastSeason ? (await getSeasonStandings(lastSeason.id))[0] : null
 
-  const activeTournaments = tournaments.filter(t => t.status === 'ACTIVE')
-  const upcomingTournaments = tournaments.filter(t => t.status === 'UPCOMING')
+  const me = standings.find(s => s.userId === userId)
+  const rank = rankOf(standings, userId)
+  const published = tournaments.filter(t => t.resultsPublishedAt)
+  const net = published.reduce((s, t) => s + (t.eventResults[0]?.net ?? 0), 0)
 
-  const budget = calculateBudget(tournaments, picks)
-  const totalPoints = picks.reduce((sum, p) => sum + p.pointsEarned, 0)
+  let headline: string
+  if (!me) headline = `${season.year} season`
+  else if (published.length === 0) {
+    const first = tournaments.find(t => eventPhase(t) !== 'finished')
+    headline = `Everyone starts on ${season.startingPoints}${first ? `. ${first.name} is first up` : ''}`
+  } else if (rank === 1) {
+    const gap = standings.length > 1 ? me.leaguePoints - standings[1].leaguePoints : 0
+    headline = gap > 0 ? `You lead by ${gap}` : 'You’re joint top'
+  } else {
+    const ahead = standings.filter(s => s.leaguePoints > me.leaguePoints).slice(-1)[0]
+    const gap = ahead.leaguePoints - me.leaguePoints
+    headline = gap > 0 ? `You’re ${ordinal(rank)}, ${gap} point${gap === 1 ? '' : 's'} behind ${ahead.name}` : `You’re level with ${ahead.name}`
+  }
+
+  const bars: NetBar[] = published
+    .filter(t => t.eventResults[0])
+    .map(t => ({
+      id: t.id,
+      name: t.name,
+      level: LEVEL_LABEL[t.level],
+      month: t.startDate.toLocaleDateString('en-GB', { month: 'short', timeZone: 'Europe/London' }),
+      spent: t.eventResults[0].spent,
+      earned: t.eventResults[0].earned,
+      net: t.eventResults[0].net,
+      missed: t.eventResults[0].missed,
+    }))
+
+  const active = tournaments.filter(t => ['open', 'closed'].includes(eventPhase(t)))
+  const top5 = standings.slice(0, 5)
+  const showMe = me && standings.indexOf(me) >= 5
 
   return (
-    <div className="max-w-6xl mx-auto">
-      <h1 className="text-3xl font-bold mb-8">Dashboard</h1>
-
-      <div className="grid md:grid-cols-3 gap-6 mb-8">
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <div className="text-sm text-gray-500 mb-1">Current Budget</div>
-          <div className="text-3xl font-bold text-wta-purple">{budget} pts</div>
-          <div className="text-xs text-gray-400 mt-1">Started with {STARTING_BUDGET}</div>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <div className="text-sm text-gray-500 mb-1">Total Points Earned</div>
-          <div className="text-3xl font-bold text-green-600">{totalPoints} pts</div>
-          <div className="text-xs text-gray-400 mt-1">From {picks.length} picks</div>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <div className="text-sm text-gray-500 mb-1">Active Tournaments</div>
-          <div className="text-3xl font-bold text-wta-pink">{activeTournaments.length}</div>
-          <div className="text-xs text-gray-400 mt-1">{upcomingTournaments.length} upcoming</div>
+    <>
+      <div className="band">
+        <div className="wrap py-10 md:py-14">
+          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            <h1 className="text-3xl leading-tight sm:text-[2.6rem] max-w-xl">{headline}</h1>
+            <dl className="grid grid-cols-3 gap-6 sm:gap-10">
+              <div><dt className="label">Budget left</dt><dd className="text-3xl font-medium mt-1">{budget}</dd></div>
+              <div><dt className="label">League points</dt><dd className="text-3xl font-medium mt-1">{me?.leaguePoints ?? season.startingPoints}</dd></div>
+              <div><dt className="label">Net from picks</dt><dd className="text-3xl font-medium mt-1">{signed(net)}</dd></div>
+            </dl>
+          </div>
+          <div className="mt-12"><NetChart bars={bars} /></div>
         </div>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-8">
-        <div>
-          <h2 className="text-xl font-semibold mb-4">Active Tournaments</h2>
-          {activeTournaments.length === 0 ? (
-            <p className="text-gray-500 bg-white p-4 rounded-lg">No active tournaments</p>
-          ) : (
-            <div className="space-y-3">
-              {activeTournaments.map(tournament => {
-                const tournamentPicks = picks.filter(p => p.tournamentId === tournament.id)
-                return (
-                  <div key={tournament.id} className="bg-white p-4 rounded-lg shadow-md">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h3 className="font-semibold">{tournament.name}</h3>
-                        <span className="text-xs bg-wta-purple/10 text-wta-purple px-2 py-0.5 rounded">
-                          {tournament.level.replace('_', ' ')}
-                        </span>
-                      </div>
-                      <span className="text-sm text-gray-500">
-                        {tournamentPicks.length} picks
-                      </span>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
+      <div className="wrap py-10">
+        <DeadlineBanner deadlines={deadlines} />
 
-        <div>
-          <h2 className="text-xl font-semibold mb-4">Upcoming Tournaments</h2>
-          {upcomingTournaments.length === 0 ? (
-            <p className="text-gray-500 bg-white p-4 rounded-lg">No upcoming tournaments</p>
-          ) : (
-            <div className="space-y-3">
-              {upcomingTournaments.slice(0, 5).map(tournament => (
-                <Link
-                  key={tournament.id}
-                  href={`/picks/${tournament.id}`}
-                  className="block bg-white p-4 rounded-lg shadow-md hover:shadow-lg transition"
-                >
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="font-semibold">{tournament.name}</h3>
-                      <span className="text-xs bg-wta-purple/10 text-wta-purple px-2 py-0.5 rounded">
-                        {tournament.level.replace('_', ' ')}
-                      </span>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-sm text-gray-500">
-                        {new Date(tournament.startDate).toLocaleDateString()}
-                      </div>
-                      <div className="text-xs text-green-600">
-                        +{tournament.pointsAllowance} pts
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
+        <div className="grid gap-12 lg:grid-cols-[1fr_20rem]">
+          <section>
+            <h2 className="text-2xl mb-5">Active tournaments</h2>
+            {active.length === 0 ? (
+              <p className="text-muted">Nothing open or in play right now.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-line">
+                      <th className="table-head py-3 pr-4">Tournament</th>
+                      <th className="table-head py-3 pr-4">Your picks</th>
+                      <th className="table-head py-3 pr-4 text-right">Net</th>
+                      <th className="py-3"><span className="sr-only">Link</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {active.map(t => {
+                      const r = t.resultsPublishedAt ? t.eventResults[0] : undefined
+                      const open = eventPhase(t) === 'open'
+                      return (
+                        <tr key={t.id} className="border-b border-line align-top">
+                          <td className="py-4 pr-4">
+                            <div className="font-semibold">{t.name}</div>
+                            <div className="text-muted text-sm">{dateRange(t.startDate, t.endDate)}</div>
+                          </td>
+                          <td className="py-4 pr-4">
+                            {t.picks.length === 0 ? (
+                              <span className="text-muted">{open ? 'No picks yet' : 'No picks'}</span>
+                            ) : (
+                              t.picks.map(p => (
+                                <div key={p.id} className={!r || p.pointsEarned > 0 ? '' : 'text-muted'}>
+                                  {p.player.name}
+                                  {r && <span className="font-semibold"> {p.pointsEarned > 0 ? `+${p.pointsEarned}` : 0}</span>}
+                                </div>
+                              ))
+                            )}
+                          </td>
+                          <td className={`py-4 pr-4 text-right font-medium ${r ? (r.net >= 0 ? 'text-gain' : 'text-loss') : 'text-muted'}`}>
+                            {r ? signed(r.net) : open && t.mainPicksCloseAt ? <span className="text-sm font-normal">closes {formatDateTime(t.mainPicksCloseAt)}</span> : '—'}
+                          </td>
+                          <td className="py-4 text-right whitespace-nowrap">
+                            <Link href={`/picks/${t.id}`} className="link">{open ? 'Make picks' : 'View picks'}</Link>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section>
+            <h2 className="text-2xl mb-5">Standings</h2>
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-line">
+                  <th className="table-head py-3 w-12">Rank</th>
+                  <th className="table-head py-3">Player</th>
+                  <th className="table-head py-3 text-right">Points</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...top5, ...(showMe && me ? [me] : [])].map(s => (
+                  <tr key={s.userId} className={`border-b border-line ${s.userId === userId ? 'bg-you-row' : ''}`}>
+                    <td className="py-3 px-1">{rankOf(standings, s.userId)}</td>
+                    <td className="py-3">{s.name}</td>
+                    <td className="py-3 px-1 text-right font-medium">{s.leaguePoints}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <Link href="/leaderboard" className="link inline-block mt-5">Full leaderboard</Link>
+            {lastSeason && lastChampion && (
+              <p className="text-muted mt-8">
+                {lastSeason.year} champion: <span className="text-ink font-medium">{lastChampion.name}</span> ({lastChampion.leaguePoints}).{' '}
+                <Link href={`/leaderboard?season=${lastSeason.year}`} className="link">See {lastSeason.year}</Link>
+              </p>
+            )}
+          </section>
         </div>
       </div>
-    </div>
+    </>
   )
 }

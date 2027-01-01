@@ -70,12 +70,12 @@ export default function AdminUsersPage() {
   if (loading) return <div className="p-8">Loading...</div>
 
   return (
-    <div className="max-w-4xl mx-auto py-8">
-      <h1 className="text-3xl font-bold mb-8">Users ({users.length})</h1>
+    <div className="wrap py-10">
+      <h1 className="sr-only">Users ({users.length})</h1>
 
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="card overflow-hidden">
         <table className="w-full">
-          <thead className="bg-gray-50">
+          <thead className="bg-paper">
             <tr>
               <th className="px-4 py-3 text-left text-sm">User</th>
               <th className="px-4 py-3 text-center text-sm">Picks</th>
@@ -92,7 +92,7 @@ export default function AdminUsersPage() {
                   <div className="font-medium">{user.name || 'Anonymous'}</div>
                 </td>
                 <td className="px-4 py-3 text-center">{user._count.picks}</td>
-                <td className="px-4 py-3 text-center font-bold text-green-600">{user.totalPoints}</td>
+                <td className="px-4 py-3 text-center font-bold text-gain">{user.totalPoints}</td>
                 <td className="px-4 py-3 text-center">
                   <input
                     type="number"
@@ -129,19 +129,19 @@ export default function AdminUsersPage() {
                   <div className="flex flex-col gap-1 items-end text-sm">
                     <button
                       onClick={() => toggleHidden(user.id, !user.hiddenFromLeaderboard)}
-                      className={user.hiddenFromLeaderboard ? 'text-green-600 hover:underline' : 'text-orange-600 hover:underline'}
+                      className={user.hiddenFromLeaderboard ? 'text-gain hover:underline' : 'text-orange-600 hover:underline'}
                     >
                       {user.hiddenFromLeaderboard ? 'Show on Leaderboard' : 'Hide from Leaderboard'}
                     </button>
                     <button
                       onClick={() => toggleAdmin(user.id, !user.isAdmin)}
-                      className={user.isAdmin ? 'text-gray-600 hover:underline' : 'text-blue-600 hover:underline'}
+                      className={user.isAdmin ? 'text-muted hover:underline' : 'text-ink hover:underline'}
                     >
                       {user.isAdmin ? 'Remove Admin' : 'Make Admin'}
                     </button>
                     <button
                       onClick={() => deleteUser(user.id)}
-                      className="text-red-600 hover:underline"
+                      className="text-loss hover:underline"
                     >
                       Delete
                     </button>

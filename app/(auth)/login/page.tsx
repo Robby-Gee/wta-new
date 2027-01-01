@@ -38,19 +38,19 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto mt-16">
-      <div className="bg-white p-8 rounded-lg shadow-md">
-        <h1 className="text-2xl font-bold text-center mb-6">Sign In</h1>
+    <div className="wrap py-14"><div className="max-w-md mx-auto">
+      <div className="card p-8">
+        <h1 className="text-3xl mb-6">Sign in</h1>
 
         {error && (
-          <div className="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm">
+          <div role="alert" className="border border-loss/30 bg-white text-loss p-3 rounded-md mb-4 text-sm">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-1">
+            <label htmlFor="email" className="label block mb-1">
               Email
             </label>
             <input
@@ -58,13 +58,13 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-wta-purple focus:border-transparent"
+              className="input"
               required
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-1">
+            <label htmlFor="password" className="label block mb-1">
               Password
             </label>
             <input
@@ -72,7 +72,7 @@ export default function LoginPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-wta-purple focus:border-transparent"
+              className="input"
               required
             />
           </div>
@@ -80,19 +80,20 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-wta-purple text-white py-2 rounded-lg font-semibold hover:bg-purple-800 transition disabled:opacity-50"
+            className="btn w-full py-3"
           >
-            {loading ? 'Signing in...' : 'Sign In'}
+            {loading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
 
-        <p className="text-center mt-4 text-sm text-gray-600">
+        <p className="mt-5 text-sm text-muted">
           Don&apos;t have an account?{' '}
-          <Link href="/register" className="text-wta-purple hover:underline">
+          <Link href="/register" className="link text-ink">
             Register
           </Link>
         </p>
       </div>
+    </div>
     </div>
   )
 }
