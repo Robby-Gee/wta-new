@@ -4,7 +4,8 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url       = env("DATABASE_URL") // transaction pooler (6543) for the app
+  directUrl = env("DIRECT_URL")   // session pooler (5432) for prisma db push
 }
 
 model User {
