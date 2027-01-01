@@ -1,6 +1,5 @@
-import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
-import { authOptions } from '@/lib/auth'
+import { requireAdmin } from '@/lib/admin'
 import Link from 'next/link'
 
 export default async function AdminLayout({
@@ -8,9 +7,7 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode
 }) {
-  const session = await getServerSession(authOptions)
-
-  if (!session || !session.user.isAdmin) {
+  if (!(await requireAdmin())) {
     redirect('/')
   }
 

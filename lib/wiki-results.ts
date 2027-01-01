@@ -2,6 +2,9 @@
 // Winners are marked in bold ('''...''') in the bracket templates; WTA Finals round-robin
 // records come from the "4TeamRR" group tables.
 
+import { nameKey } from './names'
+export { nameKey }
+
 const ROUND_NAMES: Record<string, string> = {
   'first round': 'R1',
   'second round': 'R2',
@@ -98,20 +101,6 @@ function playerFromCell(cell: string): string | null {
 }
 
 const isBold = (cell: string) => cell.includes("'''")
-
-// Order-insensitive, accent-insensitive key, so "Zheng Qinwen" matches "Qinwen Zheng"
-export function nameKey(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/ł/g, 'l')
-    .toLowerCase()
-    .replace(/[^a-z\s-]/g, '')
-    .split(/[\s-]+/)
-    .filter(Boolean)
-    .sort()
-    .join(' ')
-}
 
 type Appearance = { roundIdx: number; round: string; won: boolean | null }
 

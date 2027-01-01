@@ -38,7 +38,7 @@ export function SyncButtons() {
     <div className="bg-white p-6 rounded-lg shadow-md mb-8">
       <h2 className="font-semibold text-lg mb-4">Sync Data</h2>
       <p className="text-gray-600 text-sm mb-4">
-        Pull latest WTA rankings and tournament calendar from online sources.
+        Pull the latest WTA rankings.
       </p>
 
       <div className="flex gap-4 flex-wrap">
@@ -48,14 +48,6 @@ export function SyncButtons() {
           className="bg-wta-purple text-white px-4 py-2 rounded-lg disabled:opacity-50 hover:bg-purple-800 transition"
         >
           {syncing === 'rankings' ? 'Syncing Rankings...' : 'Sync Rankings'}
-        </button>
-
-        <button
-          onClick={() => handleSync('tournaments')}
-          disabled={syncing !== null}
-          className="bg-wta-pink text-white px-4 py-2 rounded-lg disabled:opacity-50 hover:bg-pink-600 transition"
-        >
-          {syncing === 'tournaments' ? 'Syncing Tournaments...' : 'Sync Tournaments'}
         </button>
       </div>
 

@@ -30,6 +30,13 @@ type Props = {
   existingPicks: Pick[]
   budget: number
   requiredPicks: { mainDraw: number; qualifier: number }
+  mainLocked?: boolean
+  qualifierLocked?: boolean
+  // Admin entry for a member: post here instead, with extra fields, and where to go afterwards
+  submitUrl?: string
+  extraBody?: Record<string, string>
+  afterSaveHref?: string
+  ignoreLocks?: boolean
 }
 
 export function PickSelector({
@@ -38,7 +45,15 @@ export function PickSelector({
   existingPicks,
   budget,
   requiredPicks,
+  mainLocked = false,
+  qualifierLocked = false,
+  submitUrl = '/api/picks',
+  extraBody = {},
+  afterSaveHref = '/dashboard',
+  ignoreLocks = false,
 }: Props) {
+  const lockMain = mainLocked && !ignoreLocks
+  const lockQual = qualifierLocked && !ignoreLocks
   const router = useRouter()
   const [selectedMainDraw, setSelectedMainDraw] = useState<string[]>(
     existingPicks.filter(p => p.pickType === 'MAIN_DRAW').map(p => p.playerId)
@@ -77,6 +92,7 @@ export function PickSelector({
   const availableBudget = budget + existingCost
 
   const toggleMainDraw = (playerId: string) => {
+    if (lockMain) return
     if (selectedMainDraw.includes(playerId)) {
       setSelectedMainDraw(prev => prev.filter(id => id !== playerId))
     } else if (selectedMainDraw.length < requiredPicks.mainDraw) {
@@ -85,6 +101,7 @@ export function PickSelector({
   }
 
   const toggleQualifier = (playerId: string) => {
+    if (lockQual) return
     if (selectedQualifier.includes(playerId)) {
       setSelectedQualifier(prev => prev.filter(id => id !== playerId))
     } else if (selectedQualifier.length < requiredPicks.qualifier) {
@@ -102,10 +119,11 @@ export function PickSelector({
     setError('')
 
     try {
-      const res = await fetch('/api/picks', {
+      const res = await fetch(submitUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...extraBody,
           tournamentId: tournament.id,
           mainDrawPicks: selectedMainDraw,
           qualifierPicks: selectedQualifier,
@@ -117,7 +135,7 @@ export function PickSelector({
         throw new Error(data.error || 'Failed to save picks')
       }
 
-      router.push('/dashboard')
+      router.push(afterSaveHref)
       router.refresh()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save picks')
@@ -130,7 +148,7 @@ export function PickSelector({
     <div className="grid md:grid-cols-2 gap-8">
       <div>
         <h2 className="text-xl font-semibold mb-4">
-          Main Draw Picks ({selectedMainDraw.length}/{requiredPicks.mainDraw})
+          Main Draw Picks ({selectedMainDraw.length}/{requiredPicks.mainDraw}){lockMain && ' · closed'}
         </h2>
         <input
           type="text"
@@ -150,7 +168,7 @@ export function PickSelector({
               <button
                 key={player.id}
                 onClick={() => toggleMainDraw(player.id)}
-                disabled={!isSelected && (isFull || !canAfford || isPickedAsQualifier)}
+                disabled={lockMain || (!isSelected && (isFull || !canAfford || isPickedAsQualifier))}
                 className={`w-full p-3 rounded-lg text-left flex justify-between items-center transition ${
                   isSelected
                     ? 'bg-wta-purple text-white'
@@ -180,7 +198,7 @@ export function PickSelector({
       {requiredPicks.qualifier > 0 && (
       <div>
         <h2 className="text-xl font-semibold mb-4">
-          Qualifier Picks ({selectedQualifier.length}/{requiredPicks.qualifier})
+          Qualifier Picks ({selectedQualifier.length}/{requiredPicks.qualifier}){lockQual && ' · closed'}
         </h2>
         <input
           type="text"
@@ -200,7 +218,7 @@ export function PickSelector({
               <button
                 key={player.id}
                 onClick={() => toggleQualifier(player.id)}
-                disabled={!isSelected && (isFull || !canAfford || isPickedAsMainDraw)}
+                disabled={lockQual || (!isSelected && (isFull || !canAfford || isPickedAsMainDraw))}
                 className={`w-full p-3 rounded-lg text-left flex justify-between items-center transition ${
                   isSelected
                     ? 'bg-wta-pink text-white'
@@ -246,7 +264,7 @@ export function PickSelector({
 
           <button
             onClick={handleSubmit}
-            disabled={saving || selectedCost > availableBudget}
+            disabled={saving || selectedCost > availableBudget || (lockMain && lockQual)}
             className="bg-wta-purple text-white px-8 py-3 rounded-lg font-semibold hover:bg-purple-800 transition disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save Picks'}

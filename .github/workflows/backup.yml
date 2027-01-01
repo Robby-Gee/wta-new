@@ -1,0 +1,50 @@
+# Encrypted database backup, twice a week (this also keeps the free Supabase project from pausing).
+# The repo is public, so the dump is encrypted before upload and can only be opened with BACKUP_PASSPHRASE.
+#
+# Repo secrets (Settings > Secrets and variables > Actions), added by the owner, never in chat:
+#   BACKUP_DATABASE_URL  Supabase session pooler string (port 5432), without ?schema=
+#   BACKUP_PASSPHRASE    a long random passphrase; keep a copy somewhere safe
+#
+# To restore: download the artifact, then
+#   gpg --decrypt wta-backup-*.sql.gpg > backup.sql
+name: Database backup
+
+on:
+  schedule:
+    - cron: '0 3 * * 0' # Sunday 03:00 UTC
+    - cron: '0 3 * * 3' # Wednesday 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Dump and encrypt
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DATABASE_URL" ] || [ -z "$PASSPHRASE" ]; then echo "Backup secrets are not set"; exit 1; fi
+          STAMP=$(date -u +%Y-%m-%d)
+          /usr/lib/postgresql/17/bin/pg_dump "$DATABASE_URL" --schema=public --schema=staging --no-owner --no-privileges \
+            | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$PASSPHRASE" -o "wta-backup-$STAMP.sql.gpg"
+          ls -la wta-backup-*.sql.gpg
+          # Sanity check: refuse to upload a suspiciously small dump
+          test $(stat -c%s wta-backup-$STAMP.sql.gpg) -gt 20000
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wta-backup
+          path: wta-backup-*.sql.gpg
+          retention-days: 90

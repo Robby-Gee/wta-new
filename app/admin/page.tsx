@@ -1,22 +1,25 @@
 import { prisma } from '@/lib/prisma'
 import Link from 'next/link'
 import { SyncButtons } from '@/components/SyncButtons'
+import { getCurrentSeason, eventPhase } from '@/lib/season'
+
+export const dynamic = 'force-dynamic'
 
 export default async function AdminDashboard() {
-  const [userCount, tournamentCount, playerCount, pickCount] = await Promise.all([
+  const season = await getCurrentSeason()
+  const [userCount, tournamentCount, playerCount, pickCount, seasonTournaments] = await Promise.all([
     prisma.user.count(),
-    prisma.tournament.count(),
+    prisma.tournament.count({ where: { seasonId: season.id } }),
     prisma.player.count(),
-    prisma.pick.count(),
+    prisma.pick.count({ where: { tournament: { seasonId: season.id } } }),
+    prisma.tournament.findMany({ where: { seasonId: season.id }, include: { season: true } }),
   ])
 
-  const activeTournaments = await prisma.tournament.findMany({
-    where: { status: 'ACTIVE' },
-  })
+  const activeTournaments = seasonTournaments.filter(t => ['open', 'closed'].includes(eventPhase(t)))
 
   return (
     <div className="max-w-6xl mx-auto py-8">
-      <h1 className="text-3xl font-bold mb-8">Admin Dashboard</h1>
+      <h1 className="text-3xl font-bold mb-8">Admin · {season.year} season</h1>
 
       <SyncButtons />
 

@@ -91,7 +91,7 @@ export default function AdminResultsPage() {
     const tournamentsData = await tournamentsRes.json()
     const playersData = await playersRes.json()
 
-    setTournaments(tournamentsData.filter((t: Tournament) => t.status === 'ACTIVE'))
+    setTournaments(Array.isArray(tournamentsData) ? tournamentsData : [])
     setPlayers(playersData)
     setLoading(false)
   }
@@ -211,7 +211,7 @@ export default function AdminResultsPage() {
       <h1 className="text-3xl font-bold mb-8">Enter Results</h1>
 
       {tournaments.length === 0 ? (
-        <p className="text-gray-500">No active tournaments. Start a tournament first.</p>
+        <p className="text-gray-500">No tournaments this season yet.</p>
       ) : (
         <>
           <div className="mb-6">

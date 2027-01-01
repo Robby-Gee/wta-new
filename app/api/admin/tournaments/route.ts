@@ -1,43 +1,64 @@
 import { NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { requireAdmin } from '@/lib/admin'
 import { TOURNAMENT_ALLOWANCE } from '@/lib/scoring'
+import { computeCutoffs, isValidTimeZone } from '@/lib/cutoffs'
+import { getCurrentSeason } from '@/lib/season'
 
-export async function GET() {
-  const session = await getServerSession(authOptions)
-
-  if (!session?.user.isAdmin) {
+// GET ?season=2026 (defaults to the current season)
+export async function GET(request: Request) {
+  if (!(await requireAdmin())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
+  const year = new URL(request.url).searchParams.get('season')
+  const season = year
+    ? await prisma.season.findUnique({ where: { year: parseInt(year, 10) } })
+    : await getCurrentSeason()
+  if (!season) return NextResponse.json({ error: 'Season not found' }, { status: 404 })
+
   const tournaments = await prisma.tournament.findMany({
-    orderBy: { startDate: 'desc' },
+    where: { seasonId: season.id },
+    orderBy: { startDate: 'asc' },
   })
 
   return NextResponse.json(tournaments)
 }
 
+// POST { name, level, startDate: 'YYYY-MM-DD', endDate, venueTimezone?, drawSize?, wikipediaTitle? }
+// Cutoffs are set only when both the start date and the venue timezone are known.
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions)
-
-  if (!session?.user.isAdmin) {
+  if (!(await requireAdmin())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   try {
-    const { name, level, startDate, endDate } = await request.json()
+    const { name, level, startDate, endDate, venueTimezone, drawSize, wikipediaTitle } = await request.json()
 
-    const pointsAllowance = TOURNAMENT_ALLOWANCE[level as keyof typeof TOURNAMENT_ALLOWANCE]
+    if (!(level in TOURNAMENT_ALLOWANCE)) {
+      return NextResponse.json({ error: 'Invalid level' }, { status: 400 })
+    }
+    if (venueTimezone && !isValidTimeZone(venueTimezone)) {
+      return NextResponse.json({ error: `Unknown timezone ${venueTimezone}` }, { status: 400 })
+    }
+
+    const season = await getCurrentSeason()
+    const cutoffs = venueTimezone ? computeCutoffs(startDate, venueTimezone) : null
 
     const tournament = await prisma.tournament.create({
       data: {
+        seasonId: season.id,
         name,
         level,
         startDate: new Date(startDate),
         endDate: new Date(endDate),
-        pointsAllowance,
-        status: 'UPCOMING',
+        pointsAllowance: TOURNAMENT_ALLOWANCE[level as keyof typeof TOURNAMENT_ALLOWANCE],
+        venueTimezone: venueTimezone || null,
+        datesConfirmed: !!cutoffs,
+        mainPicksCloseAt: cutoffs?.mainPicksCloseAt ?? null,
+        qualifierPicksCloseAt: cutoffs?.qualifierPicksCloseAt ?? null,
+        drawSize: drawSize ? parseInt(drawSize, 10) : null,
+        wikipediaTitle: wikipediaTitle || null,
       },
     })
 

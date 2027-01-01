@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
 
 type Tournament = {
   id: string
@@ -9,206 +9,205 @@ type Tournament = {
   level: string
   startDate: string
   endDate: string
-  status: string
-  pointsAllowance: number
+  venueTimezone: string | null
+  mainPicksCloseAt: string | null
+  qualifierPicksCloseAt: string | null
+  resultsPublishedAt: string | null
+  drawSize: number | null
+  wikipediaTitle: string | null
 }
 
+const LEVELS = [
+  { value: 'WTA_500', label: 'WTA 500' },
+  { value: 'WTA_1000', label: 'WTA 1000' },
+  { value: 'GRAND_SLAM', label: 'Grand Slam' },
+  { value: 'WTA_FINALS', label: 'WTA Finals' },
+]
+
+// Common WTA venue timezones (any IANA name is accepted)
+const TIMEZONES = [
+  'Australia/Brisbane', 'Australia/Adelaide', 'Australia/Melbourne', 'Asia/Qatar', 'Asia/Dubai',
+  'America/Los_Angeles', 'America/New_York', 'America/Toronto', 'America/Mexico_City', 'Europe/Madrid',
+  'Europe/Rome', 'Europe/Paris', 'Europe/Berlin', 'Europe/London', 'Asia/Shanghai', 'Asia/Tokyo',
+  'Asia/Seoul', 'Asia/Singapore', 'Asia/Riyadh',
+]
+
+const uk = (d: string | null, withTime = false) =>
+  d
+    ? new Date(d).toLocaleString('en-GB', {
+        timeZone: 'Europe/London',
+        weekday: withTime ? 'short' : undefined,
+        day: 'numeric',
+        month: 'short',
+        ...(withTime ? { hour: '2-digit', minute: '2-digit' } : { year: 'numeric' }),
+      })
+    : '—'
+
+const emptyForm = { name: '', level: 'WTA_500', startDate: '', endDate: '', venueTimezone: '', drawSize: '', wikipediaTitle: '' }
+
 export default function AdminTournamentsPage() {
-  const router = useRouter()
   const [tournaments, setTournaments] = useState<Tournament[]>([])
   const [loading, setLoading] = useState(true)
+  const [form, setForm] = useState(emptyForm)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
-  const [formData, setFormData] = useState({
-    name: '',
-    level: 'WTA_500',
-    startDate: '',
-    endDate: '',
-  })
+  const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    fetchTournaments()
-  }, [])
-
-  const fetchTournaments = async () => {
+  const load = async () => {
     const res = await fetch('/api/admin/tournaments')
-    const data = await res.json()
-    setTournaments(data)
+    setTournaments(res.ok ? await res.json() : [])
     setLoading(false)
   }
+  useEffect(() => {
+    load()
+  }, [])
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const startEdit = (t: Tournament) => {
+    setEditingId(t.id)
+    setShowForm(true)
+    setForm({
+      name: t.name,
+      level: t.level,
+      startDate: t.startDate.slice(0, 10),
+      endDate: t.endDate.slice(0, 10),
+      venueTimezone: t.venueTimezone ?? '',
+      drawSize: t.drawSize?.toString() ?? '',
+      wikipediaTitle: t.wikipediaTitle ?? '',
+    })
+  }
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true)
-
-    const res = await fetch('/api/admin/tournaments', {
-      method: 'POST',
+    setMessage('')
+    const res = await fetch(editingId ? `/api/admin/tournaments/${editingId}` : '/api/admin/tournaments', {
+      method: editingId ? 'PATCH' : 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(formData),
+      body: JSON.stringify(form),
     })
-
+    const data = await res.json()
     if (res.ok) {
+      setMessage(data.notes?.length ? data.notes.join(' ') : editingId ? 'Saved.' : 'Tournament added.')
+      setForm(emptyForm)
+      setEditingId(null)
       setShowForm(false)
-      setFormData({ name: '', level: 'WTA_500', startDate: '', endDate: '' })
-      fetchTournaments()
+      load()
+    } else {
+      setMessage(data.error || 'Something went wrong')
     }
-
     setSaving(false)
   }
 
-  const updateStatus = async (id: string, status: string) => {
-    await fetch(`/api/admin/tournaments/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
-    })
-    fetchTournaments()
-    router.refresh()
-  }
-
-  const deleteTournament = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this tournament? This will also delete all picks and results for this tournament.')) {
-      return
-    }
-    await fetch(`/api/admin/tournaments/${id}`, {
-      method: 'DELETE',
-    })
-    fetchTournaments()
-    router.refresh()
+  const remove = async (t: Tournament) => {
+    if (!confirm(`Delete ${t.name}?`)) return
+    const res = await fetch(`/api/admin/tournaments/${t.id}`, { method: 'DELETE' })
+    const data = await res.json()
+    setMessage(res.ok ? `${t.name} deleted.` : data.error)
+    load()
   }
 
   if (loading) return <div className="p-8">Loading...</div>
 
   return (
-    <div className="max-w-4xl mx-auto py-8">
-      <div className="flex justify-between items-center mb-8">
+    <div className="max-w-5xl mx-auto py-8 px-4">
+      <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold">Tournaments</h1>
         <button
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => {
+            setShowForm(!showForm)
+            setEditingId(null)
+            setForm(emptyForm)
+          }}
           className="bg-wta-purple text-white px-4 py-2 rounded-lg"
         >
-          {showForm ? 'Cancel' : 'Add Tournament'}
+          {showForm ? 'Cancel' : 'Add tournament'}
         </button>
       </div>
 
+      {message && <p role="status" className="mb-4 text-sm bg-white border rounded-lg p-3">{message}</p>}
+
       {showForm && (
-        <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg shadow-md mb-8">
-          <div className="grid md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Name</label>
-              <input
-                type="text"
-                value={formData.name}
-                onChange={e => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Level</label>
-              <select
-                value={formData.level}
-                onChange={e => setFormData({ ...formData, level: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg"
-              >
-                <option value="WTA_500">WTA 500</option>
-                <option value="WTA_1000">WTA 1000</option>
-                <option value="GRAND_SLAM">Grand Slam</option>
-                <option value="WTA_FINALS">WTA Finals</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Start Date</label>
-              <input
-                type="date"
-                value={formData.startDate}
-                onChange={e => setFormData({ ...formData, startDate: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">End Date</label>
-              <input
-                type="date"
-                value={formData.endDate}
-                onChange={e => setFormData({ ...formData, endDate: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg"
-                required
-              />
-            </div>
+        <form onSubmit={submit} className="bg-white p-6 rounded-lg shadow-md mb-8 grid md:grid-cols-2 gap-4">
+          <label className="block text-sm">
+            <span className="font-medium">Name</span>
+            <input className="mt-1 w-full px-3 py-2 border rounded-lg" required value={form.name}
+              onChange={e => setForm({ ...form, name: e.target.value })} />
+          </label>
+          <label className="block text-sm">
+            <span className="font-medium">Level</span>
+            <select className="mt-1 w-full px-3 py-2 border rounded-lg" value={form.level} disabled={!!editingId}
+              onChange={e => setForm({ ...form, level: e.target.value })}>
+              {LEVELS.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
+            </select>
+          </label>
+          <label className="block text-sm">
+            <span className="font-medium">Main draw starts</span>
+            <input type="date" className="mt-1 w-full px-3 py-2 border rounded-lg" required value={form.startDate}
+              onChange={e => setForm({ ...form, startDate: e.target.value })} />
+          </label>
+          <label className="block text-sm">
+            <span className="font-medium">Ends</span>
+            <input type="date" className="mt-1 w-full px-3 py-2 border rounded-lg" required value={form.endDate}
+              onChange={e => setForm({ ...form, endDate: e.target.value })} />
+          </label>
+          <label className="block text-sm">
+            <span className="font-medium">Venue timezone</span>
+            <input list="tz-list" className="mt-1 w-full px-3 py-2 border rounded-lg" placeholder="e.g. Australia/Brisbane"
+              value={form.venueTimezone} onChange={e => setForm({ ...form, venueTimezone: e.target.value })} />
+            <datalist id="tz-list">{TIMEZONES.map(tz => <option key={tz} value={tz} />)}</datalist>
+            <span className="text-gray-500 text-xs">Picks only open once this is set. Cutoffs are worked out from it.</span>
+          </label>
+          <label className="block text-sm">
+            <span className="font-medium">Draw size</span>
+            <input type="number" min={4} className="mt-1 w-full px-3 py-2 border rounded-lg" value={form.drawSize}
+              onChange={e => setForm({ ...form, drawSize: e.target.value })} />
+          </label>
+          <label className="block text-sm md:col-span-2">
+            <span className="font-medium">Wikipedia draw article</span>
+            <input className="mt-1 w-full px-3 py-2 border rounded-lg" placeholder="2027 Brisbane International – Women's singles"
+              value={form.wikipediaTitle} onChange={e => setForm({ ...form, wikipediaTitle: e.target.value })} />
+          </label>
+          <div className="md:col-span-2">
+            <button type="submit" disabled={saving} className="bg-wta-purple text-white px-6 py-2 rounded-lg disabled:opacity-50">
+              {saving ? 'Saving...' : editingId ? 'Save changes' : 'Add tournament'}
+            </button>
           </div>
-          <button
-            type="submit"
-            disabled={saving}
-            className="mt-4 bg-wta-purple text-white px-6 py-2 rounded-lg disabled:opacity-50"
-          >
-            {saving ? 'Saving...' : 'Add Tournament'}
-          </button>
         </form>
       )}
 
-      <div className="space-y-3">
-        {tournaments.map(tournament => (
-          <div key={tournament.id} className="bg-white p-4 rounded-lg shadow-md">
-            <div className="flex justify-between items-start">
-              <div>
-                <div className="font-semibold">{tournament.name}</div>
-                <div className="text-sm text-gray-500">
-                  {tournament.level.replace('_', ' ')} • {new Date(tournament.startDate).toLocaleDateString()} - {new Date(tournament.endDate).toLocaleDateString()}
+      {tournaments.length === 0 ? (
+        <p className="text-gray-500">No tournaments this season yet.</p>
+      ) : (
+        <ul className="space-y-3">
+          {tournaments.map(t => (
+            <li key={t.id} className="bg-white p-4 rounded-lg shadow-md">
+              <div className="flex flex-wrap justify-between gap-3">
+                <div>
+                  <div className="font-semibold">{t.name}</div>
+                  <div className="text-sm text-gray-500">
+                    {LEVELS.find(l => l.value === t.level)?.label} · {uk(t.startDate)} to {uk(t.endDate)}
+                    {t.venueTimezone ? ` · ${t.venueTimezone}` : ''}
+                  </div>
+                  <div className="text-sm mt-1">
+                    {t.mainPicksCloseAt ? (
+                      <>Main draw closes <strong>{uk(t.mainPicksCloseAt, true)}</strong>
+                        {t.level !== 'WTA_FINALS' && <> · qualifier <strong>{uk(t.qualifierPicksCloseAt, true)}</strong></>} (UK time)</>
+                    ) : (
+                      <span className="text-amber-700">No cutoff yet: set the venue timezone to open picks</span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 text-sm">
+                  <Link href={`/admin/picks/${t.id}`} className="text-wta-purple hover:underline">Enter picks</Link>
+                  <button onClick={() => startEdit(t)} className="text-blue-600 hover:underline">Edit</button>
+                  <button onClick={() => remove(t)} className="text-red-600 hover:underline">Delete</button>
                 </div>
               </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className={`text-xs px-2 py-1 rounded ${
-                  tournament.status === 'ACTIVE' ? 'bg-green-100 text-green-800' :
-                  tournament.status === 'UPCOMING' ? 'bg-yellow-100 text-yellow-800' :
-                  'bg-gray-100 text-gray-800'
-                }`}>
-                  {tournament.status}
-                </span>
-                {tournament.status === 'UPCOMING' && (
-                  <button
-                    onClick={() => updateStatus(tournament.id, 'ACTIVE')}
-                    className="text-sm text-green-600 hover:underline"
-                  >
-                    Start
-                  </button>
-                )}
-                {tournament.status === 'ACTIVE' && (
-                  <>
-                    <button
-                      onClick={() => updateStatus(tournament.id, 'UPCOMING')}
-                      className="text-sm text-yellow-600 hover:underline"
-                    >
-                      Reopen Picks
-                    </button>
-                    <button
-                      onClick={() => updateStatus(tournament.id, 'COMPLETED')}
-                      className="text-sm text-green-600 hover:underline"
-                    >
-                      Complete
-                    </button>
-                  </>
-                )}
-                {tournament.status === 'COMPLETED' && (
-                  <button
-                    onClick={() => updateStatus(tournament.id, 'ACTIVE')}
-                    className="text-sm text-yellow-600 hover:underline"
-                  >
-                    Reactivate
-                  </button>
-                )}
-                <button
-                  onClick={() => deleteTournament(tournament.id)}
-                  className="text-sm text-red-600 hover:underline"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

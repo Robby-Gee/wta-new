@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { requireAdmin } from '@/lib/admin'
+import { legacyResultsBlocked } from '@/lib/results-guard'
 import { getRoundPointsTable } from '@/lib/scoring'
 import { fetchWikitext, nameKey, parseDraw, resultToRows, wikiTitleFromInput } from '@/lib/wiki-results'
 
@@ -9,14 +11,18 @@ import { fetchWikitext, nameKey, parseDraw, resultToRows, wikiTitleFromInput } f
 // Without apply: returns a preview of the results for every picked player.
 // With apply: replaces those players' match rows with the imported ones and re-totals points.
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions)
+  const admin = await requireAdmin()
 
-  if (!session?.user.isAdmin) {
+  if (!admin) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  const session = admin.session
 
   try {
     const { tournamentId, url, apply } = await request.json()
+
+    const blocked = await legacyResultsBlocked(tournamentId)
+    if (blocked) return NextResponse.json({ error: blocked }, { status: 400 })
 
     const tournament = await prisma.tournament.findUnique({
       where: { id: tournamentId },

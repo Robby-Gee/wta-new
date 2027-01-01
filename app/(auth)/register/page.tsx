@@ -83,7 +83,7 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="name" className="block text-sm font-medium mb-1">
-              Name
+              Display name
             </label>
             <input
               id="name"
@@ -91,7 +91,9 @@ export default function RegisterPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-wta-purple focus:border-transparent"
-              placeholder="Optional"
+              placeholder="Shown on the leaderboard"
+              required
+              maxLength={30}
             />
           </div>
 

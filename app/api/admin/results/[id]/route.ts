@@ -2,17 +2,20 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { requireAdmin } from '@/lib/admin'
+import { legacyResultsBlocked } from '@/lib/results-guard'
 import { getRoundPointsTable } from '@/lib/scoring'
 
 export async function PATCH(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  const session = await getServerSession(authOptions)
+  const admin = await requireAdmin()
 
-  if (!session?.user.isAdmin) {
+  if (!admin) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  const session = admin.session
 
   try {
     const { playerId, round, won } = await request.json()
@@ -25,6 +28,8 @@ export async function PATCH(
     if (!oldMatch) {
       return NextResponse.json({ error: 'Match not found' }, { status: 404 })
     }
+    const blocked = await legacyResultsBlocked(oldMatch.tournamentId)
+    if (blocked) return NextResponse.json({ error: blocked }, { status: 400 })
 
     const tournament = await prisma.tournament.findUnique({ where: { id: oldMatch.tournamentId } })
     const roundPoints = getRoundPointsTable(tournament?.level ?? '')
@@ -109,11 +114,12 @@ export async function DELETE(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  const session = await getServerSession(authOptions)
+  const admin = await requireAdmin()
 
-  if (!session?.user.isAdmin) {
+  if (!admin) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  const session = admin.session
 
   try {
     // Get the match to recalculate points
@@ -124,6 +130,8 @@ export async function DELETE(
     if (!match) {
       return NextResponse.json({ error: 'Match not found' }, { status: 404 })
     }
+    const blocked = await legacyResultsBlocked(match.tournamentId)
+    if (blocked) return NextResponse.json({ error: blocked }, { status: 400 })
 
     // Remove points from picks if the match had points
     if (match.pointsAwarded > 0) {

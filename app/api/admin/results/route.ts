@@ -2,14 +2,17 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { requireAdmin } from '@/lib/admin'
+import { legacyResultsBlocked } from '@/lib/results-guard'
 import { getRoundPointsTable } from '@/lib/scoring'
 
 export async function GET(request: Request) {
-  const session = await getServerSession(authOptions)
+  const admin = await requireAdmin()
 
-  if (!session?.user.isAdmin) {
+  if (!admin) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  const session = admin.session
 
   const { searchParams } = new URL(request.url)
   const tournamentId = searchParams.get('tournamentId')
@@ -28,14 +31,18 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions)
+  const admin = await requireAdmin()
 
-  if (!session?.user.isAdmin) {
+  if (!admin) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  const session = admin.session
 
   try {
     const { tournamentId, playerId, round, won } = await request.json()
+
+    const blocked = await legacyResultsBlocked(tournamentId)
+    if (blocked) return NextResponse.json({ error: blocked }, { status: 400 })
 
     const tournament = await prisma.tournament.findUnique({ where: { id: tournamentId } })
     if (!tournament) {
