@@ -1,0 +1,669 @@
+{{Tennis events|2026|Ningbo Open|
+| champ    = {{flagicon|KAZ}} [[Elena Rybakina]]
+| runner   = {{flagicon|CAN}} [[Leylah Fernandez]]
+| score    = 6–2, 6–2
+| date     = 25 October 2026
+| type     = singles doubles
+| draw     = 28 (6{{abbr|Q|Qualifiers}} / 4{{abbr|WC|Wild Cards}})
+| seeds    = 8
+}}
+
+At the [[2026 Ningbo Open]], defending champion [[Elena Rybakina]] defeated [[Leylah Fernandez]] in the final, 6–2, 6–2 to win the women's singles tennis title.<ref>{{cite web|url=https://www.reuters.com/sports/tennis/rybakina-wins-ningbo-title-close-wta-finals-2025-10-19/|title=Rybakina wins Ningbo title to close in on WTA Finals|publisher=Reuters|accessdate=19 October 2025}}</ref> The event took place on outdoor hard courts in Ningbo, China, and was a WTA 500-level tournament. Rybakina  became the first player to successfully defend the [[Ningbo Open]] title since the tournament began in 2010.<ref>{{cite web|url=https://www.wtatennis.com/news/4598517/by-the-numbers-rybakina-wins-ningbo-open-for-tour-leading-fourth-title-of-season|title=By the Numbers: Rybakina wins Ningbo Open for tour-leading fourth title of season|publisher=Women's Tennis Association|accessdate=25 October 2026}}</ref>
+
+==Seeds==
+The top four [[Glossary of tennis terms#S|seeds]] received a [[Glossary of tennis terms#B|bye]] into the second round. 
+{{columns-list|colwidth=30em|
+#{{flagicon|KAZ}} '''[[Elena Rybakina]] (champion)'''
+#{{flagicon|POL}} [[Iga Świątek]] ''(withdrew)''
+#{{flagicon|UKR}} [[Marta Kostyuk]] ''(second round, retired)''
+#{{flagicon|USA}} [[Iva Jovic]] ''(quarterfinals)''
+#{{flagicon|SUI}} [[Belinda Bencic]] ''(second round)''
+#{{flagicon|}} [[Diana Shnaider]] ''(semifinals)''
+#{{flagicon|BEL}} [[Elise Mertens]] ''(first round)''
+#{{flagicon|ROU}} [[Sorana Cîrstea]] ''(second round)''
+}}
+
+==Draw==
+{{draw key}}
+
+===Finals===
+{{4TeamBracket-Tennis3
+| RD1=Semifinals
+| RD2=Final
+
+| team-width=175
+
+| RD1-seed1=1
+| RD1-team1='''{{flagicon|KAZ}} [[Elena Rybakina]]'''
+| RD1-score1-1='''6'''
+| RD1-score1-2='''7'''
+| RD1-score1-3=
+| RD1-seed2=6
+| RD1-team2={{flagicon|}} [[Diana Shnaider]]
+| RD1-score2-1=3
+| RD1-score2-2=5
+| RD1-score2-3=
+
+| RD1-seed3=&nbsp;
+| RD1-team3='''{{flagicon|CAN}} [[Leylah Fernandez]]'''
+| RD1-score3-1='''6'''
+| RD1-score3-2='''7'''
+| RD1-score3-3=
+| RD1-seed4=
+| RD1-team4={{flagicon|CZE}} [[Marie Bouzková]]
+| RD1-score4-1=3
+| RD1-score4-2=5
+| RD1-score4-3=
+
+| RD2-seed1=1
+| RD2-team1='''{{flagicon|KAZ}} [[Elena Rybakina]]'''
+| RD2-score1-1='''6'''
+| RD2-score1-2='''6'''
+| RD2-score1-3=
+| RD2-seed2=
+| RD2-team2={{flagicon|CAN}} [[Leylah Fernandez]]
+| RD2-score2-1=2
+| RD2-score2-2=2
+| RD2-score2-3=
+}}
+
+===Top half===
+{{16TeamBracket-Compact-Tennis3-Byes 
+| RD1=First round
+| RD2=Second round
+| RD3=Quarterfinals
+| RD4=Semifinals
+
+| RD1-seed03=WC
+| RD1-team03={{flagicon|ESP}} [[Cristina Bucșa|C Bucșa]]
+| RD1-score03-1=6<sup>5</sup>
+| RD1-score03-2=2
+| RD1-score03-3=
+| RD1-seed04=Q
+| RD1-team04='''{{flagicon|UZB}} [[Polina Kudermetova|P Kudermetova]]'''
+| RD1-score04-1='''7<sup>7</sup>'''
+| RD1-score04-2='''6'''
+| RD1-score04-3=
+
+| RD1-seed05=Q
+| RD1-team05='''{{flagicon|POL}} [[Katarzyna Kawa|K Kawa]]'''
+| RD1-score05-1=1
+| RD1-score05-2='''6'''
+| RD1-score05-3='''6'''
+| RD1-seed06=LL
+| RD1-team06={{flagicon|UKR}} [[Daria Snigur|D Snigur]]
+| RD1-score06-1= '''6'''
+| RD1-score06-2=2
+| RD1-score06-3=4
+
+| RD1-seed07=
+| RD1-team07={{flagicon|LAT}} [[Jeļena Ostapenko|J Ostapenko]]
+| RD1-score07-1=3
+| RD1-score07-2=1<sup>r</sup>
+| RD1-score07-3=
+| RD1-seed08=5
+| RD1-team08= '''{{flagicon|SUI}} [[Belinda Bencic|B Bencic]]'''
+| RD1-score08-1= '''6'''
+| RD1-score08-2=1
+| RD1-score08-3=
+
+| RD1-seed11=
+| RD1-team11='''{{flagicon|ITA}} [[Jasmine Paolini|J Paolini]]'''
+| RD1-score11-1='''6'''
+| RD1-score11-2='''7'''
+| RD1-score11-3=
+| RD1-seed12=LL
+| RD1-team12={{flagicon|UKR}} [[Anhelina Kalinina|A Kalinina]]
+| RD1-score12-1=2
+| RD1-score12-2=5
+| RD1-score12-3=
+
+| RD1-seed13=
+| RD1-team13='''{{flagicon|PHI}} [[Alexandra Eala|A Eala]]'''
+| RD1-score13-1='''6'''
+| RD1-score13-2='''6'''
+| RD1-score13-3=
+| RD1-seed14=
+| RD1-team14={{flagicon|FRA}} [[Diane Parry|D Parry]]
+| RD1-score14-1=3
+| RD1-score14-2=1
+| RD1-score14-3=
+
+| RD1-seed15=Q
+| RD1-team15={{flagicon|KAZ}} [[Yulia Putintseva|Y Putintseva]]
+| RD1-score15-1=5
+| RD1-score15-2=6<sup>4</sup>
+| RD1-score15-3=
+| RD1-seed16=6
+| RD1-team16='''{{flagicon|}} [[Diana Shnaider|D Shnaider]]'''
+| RD1-score16-1='''7'''
+| RD1-score16-2='''7<sup>7</sup>'''
+| RD1-score16-3=
+
+| RD2-seed01=1
+| RD2-team01='''{{flagicon|KAZ}} [[Elena Rybakina|E Rybakina]]'''
+| RD2-score01-1=5
+| RD2-score01-2=
+| RD2-score01-3=
+| RD2-seed02=Q
+| RD2-team02={{flagicon|UZB}} [[Polina Kudermetova|P Kudermetova]]
+| RD2-score02-1=0<sup>r</sup>
+| RD2-score02-2=
+| RD2-score02-3=
+
+| RD2-seed03=Q
+| RD2-team03='''{{flagicon|POL}} [[Katarzyna Kawa|K Kawa]]'''
+| RD2-score03-1='''7'''
+| RD2-score03-2='''6'''
+| RD2-score03-3=
+| RD2-seed04=5
+| RD2-team04= {{flagicon|SUI}} [[Belinda Bencic|B Bencic]]
+| RD2-score04-1=5
+| RD2-score04-2=2
+| RD2-score04-3=
+
+| RD2-seed05=4
+| RD2-team05='''{{flagicon|USA}} [[Iva Jovic|I Jovic]]'''
+| RD2-score05-1='''6'''
+| RD2-score05-2='''6'''
+| RD2-score05-3=
+| RD2-seed06=
+| RD2-team06={{flagicon|ITA}} [[Jasmine Paolini|J Paolini]]
+| RD2-score06-1=4
+| RD2-score06-2=3
+| RD2-score06-3=
+
+| RD2-seed07=
+| RD2-team07={{flagicon|PHI}} [[Alexandra Eala|A Eala]]
+| RD2-score07-1=5
+| RD2-score07-2=4
+| RD2-score07-3=
+| RD2-seed08=6
+| RD2-team08='''{{flagicon|}} [[Diana Shnaider|D Shnaider]]'''
+| RD2-score08-1='''7'''
+| RD2-score08-2='''6'''
+| RD2-score08-3=
+
+| RD3-seed01=1
+| RD3-team01='''{{flagicon|KAZ}} [[Elena Rybakina|E Rybakina]]'''
+| RD3-score01-1='''6'''
+| RD3-score01-2=3
+| RD3-score01-3='''6'''
+| RD3-seed02=Q
+| RD3-team02={{flagicon|POL}} [[Katarzyna Kawa|K Kawa]]
+| RD3-score02-1=1
+| RD3-score02-2='''6'''
+| RD3-score02-3=1
+
+| RD3-seed03=4
+| RD3-team03={{flagicon|USA}} [[Iva Jovic|I Jovic]]
+| RD3-score03-1=3
+| RD3-score03-2='''6'''
+| RD3-score03-3=1
+| RD3-seed04=6
+| RD3-team04='''{{flagicon|}} [[Diana Shnaider|D Shnaider]]'''
+| RD3-score04-1='''6'''
+| RD3-score04-2=4
+| RD3-score04-3='''6'''
+
+| RD4-seed01=1
+| RD4-team01='''{{flagicon|KAZ}} [[Elena Rybakina|E Rybakina]]'''
+| RD4-score01-1='''6'''
+| RD4-score01-2='''7'''
+| RD4-score01-3=
+| RD4-seed02=6
+| RD4-team02={{flagicon|}} [[Diana Shnaider|D Shnaider]]
+| RD4-score02-1=3
+| RD4-score02-2=5
+| RD4-score02-3=
+}}
+
+===Bottom half===
+{{16TeamBracket-Compact-Tennis3-Byes 
+| RD1=First round
+| RD2=Second round
+| RD3=Quarterfinals
+| RD4=Semifinals
+
+| RD1-seed01=7
+| RD1-team01={{flagicon|BEL}} [[Elise Mertens|E Mertens]]
+| RD1-score01-1='''6'''
+| RD1-score01-2=3
+| RD1-score01-3=5
+| RD1-seed02=
+| RD1-team02='''{{flagicon|CAN}} [[Leylah Fernandez|L Fernandez]]'''
+| RD1-score02-1=2
+| RD1-score02-2='''6'''
+| RD1-score02-3='''7'''
+
+| RD1-seed03=WC
+| RD1-team03={{flagicon|AUS}} [[Daria Kasatkina|D Kasatkina]]
+| RD1-score03-1=4
+| RD1-score03-2=2
+| RD1-score03-3=
+| RD1-seed04=Q
+| RD1-team04='''{{flagicon|}} [[Aliaksandra Sasnovich|A Sasnovich]]'''
+| RD1-score04-1='''6'''
+| RD1-score04-2='''6'''
+| RD1-score04-3=
+
+| RD1-seed05=WC
+| RD1-team05={{flagicon|CHN}} [[Guo Hanyu|H Guo]]
+| RD1-score05-1=2
+| RD1-score05-2=3
+| RD1-score05-3=
+| RD1-seed06=
+| RD1-team06='''{{flagicon|}} [[Ekaterina Alexandrova|E Alexandrova]]'''
+| RD1-score06-1='''6'''
+| RD1-score06-2='''6'''
+| RD1-score06-3=
+
+| RD1-seed09=8
+| RD1-team09='''{{flagicon|ROU}} [[Sorana Cîrstea|S Cîrstea]]'''
+| RD1-score09-1='''6'''
+| RD1-score09-2='''6'''
+| RD1-score09-3=
+| RD1-seed10=Q
+| RD1-team10={{flagicon|CHN}} [[Shi Han|H Shi]]
+| RD1-score10-1=3
+| RD1-score10-2=2
+| RD1-score10-3=
+
+| RD1-seed11=
+| RD1-team11='''{{flagicon|CZE}} [[Sára Bejlek|S Bejlek]]'''
+| RD1-score11-1=4
+| RD1-score11-2='''6'''
+| RD1-score11-3='''6'''
+| RD1-seed12=LL
+| RD1-team12={{flagicon|USA}} [[Alycia Parks|A Parks]]
+| RD1-score12-1='''6'''
+| RD1-score12-2=3
+| RD1-score12-3=3
+
+| RD1-seed13=Q
+| RD1-team13={{flagicon|UZB}} [[Kamilla Rakhimova|K Rakhimova]]
+| RD1-score13-1=4
+| RD1-score13-2=4
+| RD1-score13-3=
+| RD1-seed14=
+| RD1-team14='''{{flagicon|CZE}} [[Marie Bouzková|M Bouzková]]'''
+| RD1-score14-1='''6'''
+| RD1-score14-2='''6'''
+| RD1-score14-3=
+
+| RD2-seed01=
+| RD2-team01='''{{flagicon|CAN}} [[Leylah Fernandez|L Fernandez]]'''
+| RD2-score01-1='''7'''
+| RD2-score01-2=6<sup>3</sup>
+| RD2-score01-3='''6'''
+| RD2-seed02=Q
+| RD2-team02={{flagicon|}} [[Aliaksandra Sasnovich|A Sasnovich]]
+| RD2-score02-1=5
+| RD2-score02-2='''7<sup>7</sup>'''
+| RD2-score02-3=3
+
+| RD2-seed03=
+| RD2-team03='''{{flagicon|}} [[Ekaterina Alexandrova|E Alexandrova]]'''
+| RD2-score03-1='''6'''
+| RD2-score03-2=0
+| RD2-score03-3=
+| RD2-seed04=3
+| RD2-team04={{flagicon|UKR}} [[Marta Kostyuk|M Kostyuk]]
+| RD2-score04-1=4
+| RD2-score04-2=0<sup>r</sup>
+| RD2-score04-3=
+
+| RD2-seed05=8
+| RD2-team05={{flagicon|ROU}} [[Sorana Cîrstea|S Cîrstea]]
+| RD2-score05-1=6<sup>3</sup>
+| RD2-score05-2=4
+| RD2-score05-3=
+| RD2-seed06=
+| RD2-team06='''{{flagicon|CZE}} [[Sára Bejlek|S Bejlek]]'''
+| RD2-score06-1='''7<sup>7</sup>'''
+| RD2-score06-2='''6'''
+| RD2-score06-3=
+
+| RD2-seed07=
+| RD2-team07='''{{flagicon|CZE}} [[Marie Bouzková|M Bouzková]]'''
+| RD2-score07-1='''7'''
+| RD2-score07-2='''6'''
+| RD2-score07-3=
+| RD2-seed08=LL
+| RD2-team08={{flagicon|}} [[Anastasia Zakharova|A Zakharova]]
+| RD2-score08-1=5
+| RD2-score08-2=2
+| RD2-score08-3=
+
+| RD3-seed01=
+| RD3-team01='''{{flagicon|CAN}} [[Leylah Fernandez|L Fernandez]]'''
+| RD3-score01-1=4
+| RD3-score01-2='''6'''
+| RD3-score01-3='''6'''
+| RD3-seed02=
+| RD3-team02={{flagicon|}} [[Ekaterina Alexandrova|E Alexandrova]]
+| RD3-score02-1='''6'''
+| RD3-score02-2=2
+| RD3-score02-3=1
+
+| RD3-seed03=
+| RD3-team03={{flagicon|CZE}} [[Sára Bejlek|S Bejlek]]
+| RD3-score03-1=3
+| RD3-score03-2=4
+| RD3-score03-3=
+| RD3-seed04=
+| RD3-team04='''{{flagicon|CZE}} [[Marie Bouzková|M Bouzková]]'''
+| RD3-score04-1='''6'''
+| RD3-score04-2='''6'''
+| RD3-score04-3=
+
+| RD4-seed01=
+| RD4-team01='''{{flagicon|CAN}} [[Leylah Fernandez|L Fernandez]]'''
+| RD4-score01-1='''6'''
+| RD4-score01-2='''7'''
+| RD4-score01-3=
+| RD4-seed02=
+| RD4-team02={{flagicon|CZE}} [[Marie Bouzková|M Bouzková]]
+| RD4-score02-1=3
+| RD4-score02-2=5
+| RD4-score02-3=
+}}
+
+==Qualifying==
+===Seeds===
+{{columns-list|colwidth=30em|
+# {{flagicon|UKR}} [[Daria Snigur]] ''(qualifying competition, retired, '''''lucky loser''''')''
+# {{flagicon|UKR}} [[Yuliia Starodubtseva]] ''(first round)''
+# {{flagicon|UKR}} [[Anhelina Kalinina]] ''(qualifying competition, retired, '''''lucky loser''''')''
+# {{flagicon|EGY}} [[Mayar Sherif]] ''(first round)''
+# {{flagicon|POL}} [[Magdalena Fręch]] ''(first round, retired)''
+# {{flagicon|USA}} [[Alycia Parks]] ''(qualifying competition, '''''lucky loser''''')''
+# {{flagicon|HUN}} [[Anna Bondár]] ''(first round)''
+# {{flagicon|UZB}} '''[[Kamilla Rakhimova]] (qualified)'''
+# {{flagicon|}} [[Alina Korneeva]] ''(qualifying competition)''
+# {{flagicon|KAZ}} '''[[Yulia Putintseva]] (qualified)'''
+# {{flagicon|THA}} [[Mananchaya Sawangkaew]] ''(first round)''
+# {{flagicon|USA}} [[Katie Volynets]] ''(first round, retired)''
+}}
+
+===Qualifiers===
+{{columns-list|colwidth=30em|
+# {{flagicon|POL}} '''[[Katarzyna Kawa]]'''
+# {{flagicon|UZB}} '''[[Polina Kudermetova]]'''
+# {{flagicon|}} '''[[Aliaksandra Sasnovich]]'''
+# {{flagicon|UZB}} '''[[Kamilla Rakhimova]]'''
+# {{flagicon|CHN}} '''[[Shi Han]]'''
+# {{flagicon|KAZ}} '''[[Yulia Putintseva]]'''
+}}
+
+===Lucky losers===
+{{columns-list|colwidth=30em|
+# {{flagicon|UKR}} '''[[Anhelina Kalinina]]'''
+# {{flagicon|UKR}} '''[[Daria Snigur]]'''
+# {{flagicon|USA}} '''[[Alycia Parks]]'''
+# {{flagicon|}} '''[[Anastasia Zakharova]]'''
+}}
+
+===Qualifying draw===
+
+====First qualifier====
+{{4TeamBracket-Tennis3
+| RD1=First round
+| RD2=Qualifying competition
+
+|team-width=175
+
+| RD1-seed1=1
+| RD1-team1='''{{flagicon|UKR}} [[Daria Snigur]]'''
+| RD1-score1-1='''6'''
+| RD1-score1-2=2
+| RD1-score1-3='''6'''
+| RD1-seed2=WC
+| RD1-team2={{flagicon|CHN}} Lin Yujun
+| RD1-score2-1=4
+| RD1-score2-2='''6'''
+| RD1-score2-3=1
+
+| RD1-seed3=&nbsp;
+| RD1-team3='''{{flagicon|POL}} [[Katarzyna Kawa]]'''
+| RD1-score3-1='''6'''
+| RD1-score3-2=3
+| RD1-score3-3=
+| RD1-seed4=12
+| RD1-team4={{flagicon|USA}} [[Katie Volynets]]
+| RD1-score4-1=1
+| RD1-score4-2=4<sup>r</sup>
+| RD1-score4-3=
+
+| RD2-seed1=1
+| RD2-team1={{flagicon|UKR}} [[Daria Snigur]]
+| RD2-score1-1=1
+| RD2-score1-2=0<sup>r</sup>
+| RD2-score1-3=
+| RD2-seed2=
+| RD2-team2='''{{flagicon|POL}} [[Katarzyna Kawa]]'''
+| RD2-score2-1='''6'''
+| RD2-score2-2=2
+| RD2-score2-3=
+}}
+
+====Second qualifier====
+{{4TeamBracket-Tennis3
+| RD1=First round
+| RD2=Qualifying competition
+
+|team-width=175
+
+| RD1-seed1=2
+| RD1-team1={{flagicon|UKR}} [[Yuliia Starodubtseva]]
+| RD1-score1-1=1
+| RD1-score1-2=5
+| RD1-score1-3=
+| RD1-seed2=
+| RD1-team2='''{{flagicon|}} [[Anastasia Zakharova]]'''
+| RD1-score2-1='''6'''
+| RD1-score2-2='''7'''
+| RD1-score2-3=
+
+| RD1-seed3=&nbsp;
+| RD1-team3='''{{flagicon|UZB}} [[Polina Kudermetova]]'''
+| RD1-score3-1='''6'''
+| RD1-score3-2='''6'''
+| RD1-score3-3=
+| RD1-seed4=11
+| RD1-team4={{flagicon|THA}} [[Mananchaya Sawangkaew]]
+| RD1-score4-1=3
+| RD1-score4-2=4
+| RD1-score4-3=
+
+| RD2-seed1=&nbsp;
+| RD2-team1={{flagicon|}} [[Anastasia Zakharova]]
+| RD2-score1-1=3
+| RD2-score1-2=3
+| RD2-score1-3=
+| RD2-seed2=
+| RD2-team2='''{{flagicon|UZB}} [[Polina Kudermetova]]'''
+| RD2-score2-1='''6'''
+| RD2-score2-2='''6'''
+| RD2-score2-3=
+}}
+
+====Third qualifier====
+{{4TeamBracket-Tennis3
+| RD1=First round
+| RD2=Qualifying competition
+
+|team-width=175
+
+| RD1-seed1=3
+| RD1-team1='''{{flagicon|UKR}} [[Anhelina Kalinina]]'''
+| RD1-score1-1='''6'''
+| RD1-score1-2=3
+| RD1-score1-3='''6'''
+| RD1-seed2=
+| RD1-team2={{flagicon|SUI}} [[Simona Waltert]]
+| RD1-score2-1=4
+| RD1-score2-2='''6'''
+| RD1-score2-3=3
+
+| RD1-seed3=&nbsp;
+| RD1-team3='''{{flagicon|}} [[Aliaksandra Sasnovich]]'''
+| RD1-score3-1='''7'''
+| RD1-score3-2='''6'''
+| RD1-score3-3=
+| RD1-seed4=7
+| RD1-team4={{flagicon|HUN}} [[Anna Bondár]]
+| RD1-score4-1=5
+| RD1-score4-2=1
+| RD1-score4-3=
+
+| RD2-seed1=3
+| RD2-team1={{flagicon|UKR}} [[Anhelina Kalinina]]
+| RD2-score1-1=3<sup>r</sup>
+| RD2-score1-2=
+| RD2-score1-3=
+| RD2-seed2=
+| RD2-team2='''{{flagicon|}} [[Aliaksandra Sasnovich]]'''
+| RD2-score2-1=5
+| RD2-score2-2=
+| RD2-score2-3=
+}}
+
+====Fourth qualifier====
+{{4TeamBracket-Tennis3
+| RD1=First round
+| RD2=Qualifying competition
+
+|team-width=175
+
+| RD1-seed1=4
+| RD1-team1={{flagicon|EGY}} [[Mayar Sherif]]
+| RD1-score1-1='''6'''
+| RD1-score1-2=1
+| RD1-score1-3=1
+| RD1-seed2=
+| RD1-team2='''{{flagicon|}} [[Tatiana Prozorova]]'''
+| RD1-score2-1=4
+| RD1-score2-2='''6'''
+| RD1-score2-3='''6'''
+
+| RD1-seed3=&nbsp;
+| RD1-team3={{flagicon|UKR}} [[Dayana Yastremska]]
+| RD1-score3-1=2
+| RD1-score3-2=4
+| RD1-score3-3=
+| RD1-seed4=8
+| RD1-team4='''{{flagicon|UZB}} [[Kamilla Rakhimova]]'''
+| RD1-score4-1='''6'''
+| RD1-score4-2='''6'''
+| RD1-score4-3=
+
+| RD2-seed1=&nbsp;
+| RD2-team1={{flagicon|}} [[Tatiana Prozorova]]
+| RD2-score1-1=6<sup>4</sup>
+| RD2-score1-2='''6'''
+| RD2-score1-3=4
+| RD2-seed2=8
+| RD2-team2='''{{flagicon|UZB}} [[Kamilla Rakhimova]]'''
+| RD2-score2-1='''7<sup>7</sup>'''
+| RD2-score2-2=4
+| RD2-score2-3='''6'''
+}}
+
+====Fifth qualifier====
+{{4TeamBracket-Tennis3
+| RD1=First round
+| RD2=Qualifying competition
+
+|team-width=175
+
+| RD1-seed1=5
+| RD1-team1={{flagicon|POL}} [[Magdalena Fręch]]
+| RD1-score1-1=4
+| RD1-score1-2=1<sup>r</sup>
+| RD1-score1-3=
+| RD1-seed2=WC
+| RD1-team2='''{{flagicon|CHN}} [[Shi Han]]'''
+| RD1-score2-1='''6'''
+| RD1-score2-2=0
+| RD1-score2-3=
+
+| RD1-seed3=WC
+| RD1-team3={{flagicon|CHN}} Dong Jiali
+| RD1-score3-1=0
+| RD1-score3-2=2
+| RD1-score3-3=
+| RD1-seed4=9
+| RD1-team4='''{{flagicon|}} [[Alina Korneeva]]'''
+| RD1-score4-1='''6'''
+| RD1-score4-2='''6'''
+| RD1-score4-3=
+
+| RD2-seed1=WC
+| RD2-team1='''{{flagicon|CHN}} [[Shi Han]]'''
+| RD2-score1-1='''7<sup>7</sup>'''
+| RD2-score1-2='''6'''
+| RD2-score1-3=
+| RD2-seed2=9
+| RD2-team2={{flagicon|}} [[Alina Korneeva]]
+| RD2-score2-1=6<sup>4</sup>
+| RD2-score2-2=0
+| RD2-score2-3=
+}}
+
+====Sixth qualifier====
+{{4TeamBracket-Tennis3
+| RD1=First round
+| RD2=Qualifying competition
+
+|team-width=175
+
+| RD1-seed1=6
+| RD1-team1='''{{flagicon|USA}} [[Alycia Parks]]'''
+| RD1-score1-1=4
+| RD1-score1-2=4
+| RD1-score1-3=
+| RD1-seed2=
+| RD1-team2={{flagicon|BEL}} [[Jeline Vandromme]]
+| RD1-score2-1='''6'''
+| RD1-score2-2=4<sup>r</sup>
+| RD1-score2-3=
+
+| RD1-seed3=WC
+| RD1-team3={{flagicon|CHN}} [[Qu Yihan]]
+| RD1-score3-1=1
+| RD1-score3-2=6<sup>0</sup>
+| RD1-score3-3=
+| RD1-seed4=10
+| RD1-team4='''{{flagicon|KAZ}} [[Yulia Putintseva]]'''
+| RD1-score4-1='''6'''
+| RD1-score4-2='''7<sup>7</sup>'''
+| RD1-score4-3=
+
+| RD2-seed1=6
+| RD2-team1={{flagicon|USA}} [[Alycia Parks]]
+| RD2-score1-1=2
+| RD2-score1-2=2
+| RD2-score1-3=
+| RD2-seed2=10
+| RD2-team2='''{{flagicon|KAZ}} [[Yulia Putintseva]]'''
+| RD2-score2-1='''6'''
+| RD2-score2-2='''6'''
+| RD2-score2-3=
+}}
+
+==References==
+{{reflist}}
+
+==External links== 
+* [https://wtafiles.wtatennis.com/pdf/draws/2026/2092/MDS.pdf Main draw]
+* [https://wtafiles.wtatennis.com/pdf/draws/2026/2092/QS.pdf Qualifying draw]
+
+{{2026 WTA Tour}}
+
+{{DEFAULTSORT:2026 Ningbo Open - Singles}}
+[[Category:2026 WTA Tour|Ningbo Open - Singles]]
+[[Category:Ningbo International Tennis Open]]
+[[Category:2026 in Chinese tennis]]
+[[Category:2026 in Chinese women's sport]]
+[[Category:October 2026 sports events in China]]

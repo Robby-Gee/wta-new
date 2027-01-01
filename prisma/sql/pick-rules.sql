@@ -25,6 +25,12 @@ BEGIN
     RAISE EXCEPTION 'Season % is archived: picks are read-only', s.year;
   END IF;
 
+  -- Scoring a pick (only pointsEarned changes) is not changing the pick
+  IF TG_OP = 'UPDATE' AND NEW."userId" = OLD."userId" AND NEW."tournamentId" = OLD."tournamentId"
+     AND NEW."playerId" = OLD."playerId" AND NEW."pickType" = OLD."pickType" AND NEW."costPaid" = OLD."costPaid" THEN
+    RETURN NEW;
+  END IF;
+
   close_at := CASE WHEN pick_type = 'MAIN_DRAW' THEN t."mainPicksCloseAt" ELSE t."qualifierPicksCloseAt" END;
   IF close_at IS NULL THEN
     RAISE EXCEPTION 'Picks for % are not open yet', t.name;

@@ -1,0 +1,184 @@
+{{Tennis events|2026|WTA Finals|
+| champ = {{flagicon|}} [[Mirra Andreeva]]
+| runner   = {{flagicon|UKR}} [[Elina Svitolina]]
+| score    = 7–5, 6–3
+| date     = 15 November 2026
+| draw     = 8 (round robin + elimination)
+| seeds    = 8
+| edition  = 
+| type     = singles doubles
+}}
+
+At the [[2026 WTA Finals]], [[Mirra Andreeva]] defeated [[Elina Svitolina]] in the final, 7–5, 6–3 to win the singles tennis title. The tournament was played on outdoor hard courts at [[Indian Wells, California]], US. Andreeva was the youngest player to win the [[WTA Finals]] since [[Maria Sharapova]] in [[2004 WTA Tour Championships – Singles|2004]],<ref>{{Cite web |title= Andreeva books first FAGE WTA Finals championship ticket after win over Pegula |url= https://www.wtatennis.com/news/4609124/mirra-andreeva-books-first-fage-wta-finals-championship-ticket-after-semifinal-win-over-jessica-pegula |access-date=2026-11-14 |website=Women's Tennis Association |date=2026-11-14}}</ref> the first to win the title without losing a set since [[Iga Świątek]] in [[2023 WTA Finals – Singles|2023]], and first to win the title on tournament debut since [[Ashleigh Barty]] in [[2019 WTA Finals – Singles|2019]]. This also marked the first time since [[2021 WTA Finals – Singles|2021]], and the eighth time overall, in which the final was a rematch of a match that occurred in the round-robin stage (won by Andreeva).<ref>{{Cite web |title= Andreeva vs. Svitolina: Everything to know about the 2026 FAGE WTA Finals championships |url=https://www.wtatennis.com/news/4609127/mirra-andreeva-vs-elina-svitolina-wta-finals-2026-indian-wells-championships-everything-to-know |access-date=2026-11-14 |website=Women's Tennis Association |date=2026-11-14}}</ref>
+
+[[Elena Rybakina]] was the reigning champion and qualified this year,<ref>{{cite web|url=https://www.reuters.com/sports/tennis/red-hot-rybakina-scorches-sabalenka-maiden-wta-finals-crown-2025-11-08/|title=Red-hot Rybakina scorches Sabalenka for maiden WTA Finals crown|publisher=Reuters|accessdate=8 November 2025}}</ref> but withdrew before the tournament due to illness.<ref name=Nov72026>{{Cite news|date=7 November 2026 |title=Elena Rybakina withdraws from 2026 WTA Finals at Indian Wells with viral illness|url=https://www.wtatennis.com/news/4606105/elena-rybakina-medically-withdraws-from-2026-wta-finals-at-indian-wells |access-date=8 November 2026 |publisher=WTA}}</ref><ref>{{cite web|url=https://tennisuptodate.com/wta/elena-rybakina-withdraws-from-wta-finals-as-injury-concerns-end-her-2026-season|title=Elena Rybakina withdraws from WTA Finals as injury concerns end her 2026 season|publisher=tennisuptodate.com|accessdate=7 November 2026}}</ref> She was replaced by first alternate [[Marta Kostyuk]].<ref name=Nov72026 /><ref>{{cite web|url=https://en.tennistemple.com/actu/marta-kostyuk-stunned-by-wta-finals-call-up-i/cAYo|title=Marta Kostyuk Stunned by WTA Finals Call-Up: 'I Didn't Even Think I'd Be Able to Play'|publisher=Tennis Temple|date=9 November 2026|accessdate=11 November 2026}}</ref> This marked the first time since 2021 in which the incumbent world No. 1 did not participate at the tournament, and the first time since 2023 in which the reigning champion did not participate.
+
+This was the sixth consecutive appearance of [[Aryna Sabalenka]] at the event, while [[Coco Gauff]] and [[Jessica Pegula]] made their fifth consecutive appearances.<ref>{{Cite news |title=By the numbers: Gauff and Pegula are making WTA Finals history one year at a time |url=https://www.wtatennis.com/news/4591795/by-the-numbers-pegula-and-gauff-are-making-wta-finals-history-one-year-at-a-time |access-date=2026-10-21 |work=Women's Tennis Association |language=en |archive-url=https://web.archive.org/web/20261021180546/https://www.wtatennis.com/news/4591795/by-the-numbers-pegula-and-gauff-are-making-wta-finals-history-one-year-at-a-time |archive-date=2026-10-21 |url-status=live}}</ref> Andreeva, [[Karolína Muchová]], [[Linda Nosková]], Kostyuk, and [[Diana Shnaider]] (as an alternate) made their debuts in the singles competition.<ref>{{Cite web |date=2026-10-19 |title=Meet your elite eight: A snapshot of the 2026 WTA Finals field |url=https://www.wtatennis.com/news/4594854/meet-your-elite-eight-a-snapshot-of-the-wta-finals-contenders |access-date=2026-10-21 |website=Women's Tennis Association |language=en |archive-url=https://web.archive.org/web/20261021172717/https://www.wtatennis.com/news/4594854/meet-your-elite-eight-a-snapshot-of-the-wta-finals-contenders |archive-date=2026-10-21 |url-status=live}}</ref> Former champion Svitolina made her first appearance since [[2019 WTA Finals – Singles|2019]].<ref>{{Cite web |date=2026-10-17 |title=Elina Svitolina secures seventh singles spot for WTA Finals Indian Wells, one place remains |url=https://www.wtatennis.com/news/4592816/elina-svitolina-secures-seventh-singles-spot-for-wta-finals-indian-wells-one-place-remains |access-date=2026-10-21 |website=Women's Tennis Association |language=en |archive-url=https://web.archive.org/web/20261024062328/https://www.wtatennis.com/news/4592816/elina-svitolina-secures-seventh-singles-spot-for-wta-finals-indian-wells-one-place-remains |archive-date=2026-10-24 |url-status=live}}</ref> Muchová withdrew from the tournament before her final round-robin match due to illness and was replaced by second alternate Shnaider.
+
+==Seeds==
+{{columns-list|colwidth=30em|
+# {{flagicon|KAZ}} [[Elena Rybakina]] ''(withdrew due to illness)''
+# {{flagicon|}} [[Aryna Sabalenka]] ''(round robin)''
+# '''{{flagicon|}} [[Mirra Andreeva]] (champion)'''
+# {{flagicon|USA}} [[Coco Gauff]] ''(round robin)''
+# {{flagicon|USA}} [[Jessica Pegula]] ''(semifinals)''
+# {{flagicon|UKR}} [[Elina Svitolina]] ''(final)''
+# {{flagicon|CZE}} [[Karolína Muchová]] ''(round robin, withdrew)''
+# {{flagicon|CZE}} [[Linda Nosková]] ''(semifinals)''
+# {{flagicon|UKR}} [[Marta Kostyuk]] ''(round robin)''
+}}
+
+==Alternates==
+{{columns-list|colwidth=30em|
+# {{flagicon|}} [[Diana Shnaider]] ''(round robin, replaced Muchová)''
+# {{flagicon|USA}} [[Iva Jovic]] ''(did not play)''
+}}
+
+==Draw==
+{{Draw key}}
+
+===Finals===
+{{4TeamBracket-Tennis3
+|RD1=Semifinals
+|RD2=Final
+
+|team-width=175
+
+|RD1-seed1=8
+|RD1-team1={{flagicon|CZE}} [[Linda Nosková]]
+|RD1-score1-1=2
+|RD1-score1-2=1
+|RD1-score1-3= 
+|RD1-seed2=6
+|RD1-team2='''{{flagicon|UKR}} [[Elina Svitolina]]'''
+|RD1-score2-1='''6'''
+|RD1-score2-2='''6'''
+|RD1-score2-3=
+
+|RD1-seed3=5
+|RD1-team3={{flagicon|USA}} [[Jessica Pegula]]
+|RD1-score3-1=3
+|RD1-score3-2=4
+|RD1-score3-3=
+|RD1-seed4=3
+|RD1-team4='''{{flagicon|}} [[Mirra Andreeva]]'''
+|RD1-score4-1='''6'''
+|RD1-score4-2='''6'''
+|RD1-score4-3=
+
+|RD2-seed1=6
+|RD2-team1={{flagicon|UKR}} [[Elina Svitolina]] 
+|RD2-score1-1=5
+|RD2-score1-2=3
+|RD2-score1-3= 
+|RD2-seed2=3
+|RD2-team2='''{{flagicon|}} [[Mirra Andreeva]]'''
+|RD2-score2-1='''7'''
+|RD2-score2-2='''6''' 
+|RD2-score2-3=
+}}
+
+===Group 1===
+<!--Use this template {{twlp|W=0|L=0|dec=0}} to automatically calculate the percentage of sets and games won, using W for wins and L for losses.-->
+{{4TeamRR-TennisWide
+| title-1=
+|title-2=RR<br />{{nowrap|W–L}}
+|title-3=Set<br />W–L
+|title-4=Game<br />W–L
+|title-5=Standings
+
+| seed-1=4
+| team-1-abbrev={{flagicon|USA}} [[Coco Gauff|Gauff]]
+| team-1={{nowrap|{{flagicon|USA}} [[Coco Gauff]]}}
+| match-w/l-1=2–1
+| set-w/l-1={{twlp|W=4|L=3|dec=0}}
+| game-w/l-1={{twlp|W=37|L=34|dec=0}}
+| standings-1=3
+
+| seed-2=5
+| team-2-abbrev={{flagicon|USA}} [[Jessica Pegula|Pegula]]
+| team-2='''{{flagicon|USA}} [[Jessica Pegula]]'''
+| match-w/l-2='''2–1'''
+| set-w/l-2='''{{twlp|W=5|L=3|dec=0}}'''
+| game-w/l-2='''{{twlp|W=44|L=42|dec=0}}'''
+| standings-2='''2'''
+
+| seed-3=8
+| team-3-abbrev='''{{flagicon|CZE}} [[Linda Nosková|Nosková]]'''
+| team-3='''{{flagicon|CZE}} [[Linda Nosková]]'''
+| match-w/l-3='''2–1'''
+| set-w/l-3='''{{twlp|W=5|L=2|dec=0}}'''
+| game-w/l-3='''{{twlp|W=41|L=30|dec=0}}'''
+| standings-3='''1'''
+
+| seed-4=9
+| team-4-abbrev={{flagicon|UKR}} [[Marta Kostyuk|Kostyuk]]
+| team-4={{flagicon|UKR}} [[Marta Kostyuk]]
+| match-w/l-4=0–3
+| set-w/l-4={{twlp|W=0|L=6|dec=0}}
+| game-w/l-4={{twlp|W=22|L=38|dec=0}}
+| standings-4=4
+
+|color-row-1= |1v2='''6–4, 6–7<sup>(5–7)</sup>, 6–2''' |1v3=3–6, 3–6|1v4='''6–4, 7–5''' 
+|color-row-2= |2v1=4–6, 7–6<sup>(7–5)</sup>, 2–6 |2v3= '''7–6<sup>(7–2)</sup>, 4–6, 7–5'''|2v4='''6–2, 7–5'''
+|color-row-3= |3v1='''6–3, 6–3''' |3v2= 6–7<sup>(2–7)</sup>, 6–4, 5–7 |3v4='''6–2, 6–4'''
+|color-row-4= |4v1=4–6, 5–7  |4v2=2–6, 5–7|4v3=2–6, 4–6
+}}
+
+===Group 2===
+<!--Use this template {{twlp|W=0|L=0|dec=0}} to automatically calculate the percentage of sets and games won, using W for wins and L for losses.-->
+{{4TeamRR-TennisWide
+| title-1=
+|title-2=RR<br />{{nowrap|W–L}}
+|title-3=Set<br />W–L
+|title-4=Game<br />W–L
+|title-5=Standings
+
+| seed-1=2
+| team-1-abbrev={{flagicon|}} [[Aryna Sabalenka|Sabalenka]]
+| team-1={{nowrap|{{flagicon|}} [[Aryna Sabalenka]]}}
+| match-w/l-1=1–2
+| set-w/l-1={{twlp|W=3|L=4|dec=0}}
+| game-w/l-1={{twlp|W=28|L=38|dec=0}}
+| standings-1=3
+
+| seed-2=3
+| team-2-abbrev='''{{flagicon|}} [[Mirra Andreeva|Andreeva]]'''
+| team-2='''{{flagicon|}} [[Mirra Andreeva]]'''
+| match-w/l-2='''3–0'''
+| set-w/l-2='''{{twlp|W=6|L=0|dec=0}}'''
+| game-w/l-2='''{{twlp|W=36|L=11|dec=0}}'''
+| standings-2='''1'''
+
+| seed-3=6
+| team-3-abbrev='''{{flagicon|UKR}} [[Elina Svitolina|Svitolina]]'''
+| team-3='''{{flagicon|UKR}} [[Elina Svitolina]]'''
+| match-w/l-3='''2–1'''
+| set-w/l-3='''{{twlp|W=4|L=4|dec=0}}'''
+| game-w/l-3='''{{twlp|W=34|L=32|dec=0}}'''
+| standings-3='''2'''
+
+| seed-4=<span style="color:gray">7</span><br/>10
+| team-4-abbrev={{nowrap|{{flagicon|CZE}} [[Karolína Muchová|<span style="color:gray">Muchová</span>]]}} <br/> {{nowrap|{{flagicon|}} [[Diana Shnaider|Shnaider]]}}
+| team-4={{nowrap|{{flagicon|CZE}} [[Karolína Muchová|<span style="color:gray">Karolína Muchová</span>]]}} <br/> {{nowrap|{{flagicon|}} [[Diana Shnaider]]}}
+| match-w/l-4=<span style="color:gray">0–2</span><br/>0–1
+| set-w/l-4=<span style="color:gray">{{twlp|W=1|L=4|dec=0}}</span><br/>{{twlp|W=0|L=2|dec=0}}
+| game-w/l-4=<span style="color:gray">{{twlp|W=21|L=29|dec=0}}</span><br/>{{twlp|W=3|L=12|dec=0}}
+| standings-4=<span style="color:gray">X</span><br/>4
+
+|color-row-1= |1v2=4–6, 0–6 |1v3=3–6, 6–3, 1–6|1v4='''7–6<sup>(7–2)</sup>, 7–5'''<br><small>''(w/ [[Karolína Muchová|Muchová]])''</small>
+|color-row-2= |2v1='''6–4, 6–0''' |2v3='''6–4, 6–0''' |2v4='''6–2, 6–1'''<br><small>''(w/ [[Diana Shnaider|Shnaider]])''</small>
+|color-row-3= |3v1='''6–3, 3–6, 6–1''' |3v2=4–6, 0–6 |3v4='''3–6, 6–2, 6–2'''<br><small>''(w/ [[Karolína Muchová|Muchová]])''</small>
+|color-row-4= |4v1=<span style="color:gray">6–7<sup>(2–7)</sup>, 5–7</span><br><small>''(w/ [[Karolína Muchová|Muchová]])''</small>|4v2=<small>''(w/ [[Diana Shnaider|Shnaider]])''</small><br>2–6, 1–6 |4v3=<span style="color:gray">6–3, 2–6, 2–6</span><br><small>''(w/ [[Karolína Muchová|Muchová]])''</small>
+}}
+
+<small>''Standings are determined by: 1. number of wins; 2. number of matches; 3. in two-player ties, head-to-head records; 4. in three-player ties, (a) percentage of sets won (head-to-head records if two players remain tied), then (b) percentage of games won (head-to-head records if two players remain tied).''</small>
+
+== References ==
+{{reflist}}
+
+==External links==
+* [https://wtafiles.wtatennis.com/pdf/draws/2026/808/MDS.pdf Main draw]
+
+{{2026 WTA Tour}}
+[[Category:2026 WTA Finals|Singles]]

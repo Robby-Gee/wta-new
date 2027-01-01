@@ -62,6 +62,7 @@ model Tournament {
   drawSize              Int?
   wikipediaTitle        String?          // the event's "– Women's singles" article
   resultsPublishedAt    DateTime?
+  resultsFinal          Boolean          @default(false) // final decided: event is finished
   createdAt             DateTime         @default(now())
   updatedAt             DateTime         @updatedAt
   picks                 Pick[]

@@ -15,6 +15,7 @@ type TournamentTiming = {
   mainPicksCloseAt: Date | null
   qualifierPicksCloseAt: Date | null
   resultsPublishedAt: Date | null
+  resultsFinal?: boolean
   season?: { status: string } | null
 }
 
@@ -23,7 +24,8 @@ export type EventPhase = 'upcoming' | 'open' | 'closed' | 'finished'
 // 2027+: worked out from the cutoffs and published results. Archived seasons are always finished.
 export function eventPhase(t: TournamentTiming, now: Date = new Date()): EventPhase {
   if (t.season?.status === 'ARCHIVED') return 'finished'
-  if (t.resultsPublishedAt) return 'finished'
+  if (t.resultsFinal) return 'finished'
+  if (t.resultsPublishedAt && t.qualifierPicksCloseAt && now >= t.qualifierPicksCloseAt) return 'closed'
   if (!t.mainPicksCloseAt || !t.qualifierPicksCloseAt) return 'upcoming' // dates not confirmed yet
   if (now < t.qualifierPicksCloseAt) return 'open'
   return 'closed'
