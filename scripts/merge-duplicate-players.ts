@@ -1,10 +1,10 @@
 // Merge players stored twice under the same normalised name (e.g. "Zhang Shuai" / "Shuai Zhang").
 // Keeps the most recently updated record, moves picks and results onto it, deletes the other.
-// Staging only. Usage: npx tsx scripts/merge-duplicate-players.ts [--commit]
+// League schema only. Usage: npx tsx scripts/merge-duplicate-players.ts [--commit]
 import { prisma } from '../lib/prisma'
 import { nameKey } from '../lib/names'
 
-if (!process.env.DATABASE_URL?.includes('schema=staging')) throw new Error('Staging only')
+if (!process.env.DATABASE_URL?.includes('schema=league')) throw new Error('League schema only')
 
 async function main() {
   const commit = process.argv.includes('--commit')

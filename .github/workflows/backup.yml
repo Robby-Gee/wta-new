@@ -37,7 +37,7 @@ jobs:
           set -euo pipefail
           if [ -z "$DATABASE_URL" ] || [ -z "$PASSPHRASE" ]; then echo "Backup secrets are not set"; exit 1; fi
           STAMP=$(date -u +%Y-%m-%d)
-          /usr/lib/postgresql/17/bin/pg_dump "$DATABASE_URL" --schema=public --schema=staging --no-owner --no-privileges \
+          /usr/lib/postgresql/17/bin/pg_dump "$DATABASE_URL" --schema=public --schema=league --no-owner --no-privileges \
             | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$PASSPHRASE" -o "wta-backup-$STAMP.sql.gpg"
           ls -la wta-backup-*.sql.gpg
           # Sanity check: refuse to upload a suspiciously small dump

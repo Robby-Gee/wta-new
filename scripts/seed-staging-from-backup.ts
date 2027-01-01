@@ -4,7 +4,7 @@
 import { PrismaClient } from '@prisma/client'
 import fs from 'fs'
 
-if (!process.env.DATABASE_URL?.includes('schema=staging')) {
+if (!process.env.DATABASE_URL?.includes('schema=league')) {
   throw new Error('Refusing to run: DATABASE_URL is not the staging schema')
 }
 
