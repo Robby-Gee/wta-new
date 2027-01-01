@@ -40,3 +40,4 @@ prisma/*.db-journal
 
 # Local backups (contain user data - never commit)
 /backups
+.tmp-*

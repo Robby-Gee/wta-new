@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import Link from 'next/link'
-import { SyncButtons } from '@/components/SyncButtons'
+import { RankingsUpload } from '@/components/RankingsUpload'
 import { getCurrentSeason, eventPhase } from '@/lib/season'
 
 export const dynamic = 'force-dynamic'
@@ -21,7 +21,7 @@ export default async function AdminDashboard() {
     <div className="max-w-6xl mx-auto py-8">
       <h1 className="text-3xl font-bold mb-8">Admin · {season.year} season</h1>
 
-      <SyncButtons />
+      <RankingsUpload />
 
       <div className="grid md:grid-cols-4 gap-6 mb-8">
         <div className="bg-white p-6 rounded-lg shadow-md">
