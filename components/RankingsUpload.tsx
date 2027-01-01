@@ -21,9 +21,9 @@ export function RankingsUpload() {
   }
 
   return (
-    <section className="bg-white p-6 rounded-lg shadow-md mb-8">
+    <section className="card p-6 mb-8">
       <h2 className="font-semibold mb-1">Rankings</h2>
-      <p className="text-sm text-gray-600 mb-4">
+      <p className="text-sm text-muted mb-4">
         Download the WTA&apos;s{' '}
         <a className="underline" href="https://wtafiles.wtatennis.com/pdf/rankings/Singles_Numeric.pdf" target="_blank" rel="noreferrer">
           Singles Numeric PDF

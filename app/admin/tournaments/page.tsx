@@ -13,6 +13,7 @@ type Tournament = {
   mainPicksCloseAt: string | null
   qualifierPicksCloseAt: string | null
   resultsPublishedAt: string | null
+  datesConfirmed?: boolean
   drawSize: number | null
   wikipediaTitle: string | null
 }
@@ -110,7 +111,7 @@ export default function AdminTournamentsPage() {
   if (loading) return <div className="p-8">Loading...</div>
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4">
+    <div className="wrap py-10">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold">Tournaments</h1>
         <div className="flex gap-2">
@@ -135,7 +136,7 @@ export default function AdminTournamentsPage() {
             setEditingId(null)
             setForm(emptyForm)
           }}
-          className="bg-wta-purple text-white px-4 py-2 rounded-lg"
+          className="btn"
         >
           {showForm ? 'Cancel' : 'Add tournament'}
         </button>
@@ -145,48 +146,48 @@ export default function AdminTournamentsPage() {
       {message && <p role="status" className="mb-4 text-sm bg-white border rounded-lg p-3 whitespace-pre-line">{message}</p>}
 
       {showForm && (
-        <form onSubmit={submit} className="bg-white p-6 rounded-lg shadow-md mb-8 grid md:grid-cols-2 gap-4">
+        <form onSubmit={submit} className="card p-6 mb-8 grid md:grid-cols-2 gap-4">
           <label className="block text-sm">
             <span className="font-medium">Name</span>
-            <input className="mt-1 w-full px-3 py-2 border rounded-lg" required value={form.name}
+            <input className="mt-1 w-full input" required value={form.name}
               onChange={e => setForm({ ...form, name: e.target.value })} />
           </label>
           <label className="block text-sm">
             <span className="font-medium">Level</span>
-            <select className="mt-1 w-full px-3 py-2 border rounded-lg" value={form.level} disabled={!!editingId}
+            <select className="mt-1 w-full input" value={form.level} disabled={!!editingId}
               onChange={e => setForm({ ...form, level: e.target.value })}>
               {LEVELS.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
             </select>
           </label>
           <label className="block text-sm">
             <span className="font-medium">Main draw starts</span>
-            <input type="date" className="mt-1 w-full px-3 py-2 border rounded-lg" required value={form.startDate}
+            <input type="date" className="mt-1 w-full input" required value={form.startDate}
               onChange={e => setForm({ ...form, startDate: e.target.value })} />
           </label>
           <label className="block text-sm">
             <span className="font-medium">Ends</span>
-            <input type="date" className="mt-1 w-full px-3 py-2 border rounded-lg" required value={form.endDate}
+            <input type="date" className="mt-1 w-full input" required value={form.endDate}
               onChange={e => setForm({ ...form, endDate: e.target.value })} />
           </label>
           <label className="block text-sm">
             <span className="font-medium">Venue timezone</span>
-            <input list="tz-list" className="mt-1 w-full px-3 py-2 border rounded-lg" placeholder="e.g. Australia/Brisbane"
+            <input list="tz-list" className="mt-1 w-full input" placeholder="e.g. Australia/Brisbane"
               value={form.venueTimezone} onChange={e => setForm({ ...form, venueTimezone: e.target.value })} />
             <datalist id="tz-list">{TIMEZONES.map(tz => <option key={tz} value={tz} />)}</datalist>
-            <span className="text-gray-500 text-xs">Picks only open once this is set. Cutoffs are worked out from it.</span>
+            <span className="text-muted text-xs">Picks only open once this is set. Cutoffs are worked out from it.</span>
           </label>
           <label className="block text-sm">
             <span className="font-medium">Draw size</span>
-            <input type="number" min={4} className="mt-1 w-full px-3 py-2 border rounded-lg" value={form.drawSize}
+            <input type="number" min={4} className="mt-1 w-full input" value={form.drawSize}
               onChange={e => setForm({ ...form, drawSize: e.target.value })} />
           </label>
           <label className="block text-sm md:col-span-2">
             <span className="font-medium">Wikipedia draw article</span>
-            <input className="mt-1 w-full px-3 py-2 border rounded-lg" placeholder="2027 Brisbane International – Women's singles"
+            <input className="mt-1 w-full input" placeholder="2027 Brisbane International – Women's singles"
               value={form.wikipediaTitle} onChange={e => setForm({ ...form, wikipediaTitle: e.target.value })} />
           </label>
           <div className="md:col-span-2">
-            <button type="submit" disabled={saving} className="bg-wta-purple text-white px-6 py-2 rounded-lg disabled:opacity-50">
+            <button type="submit" disabled={saving} className="btn disabled:opacity-50">
               {saving ? 'Saving...' : editingId ? 'Save changes' : 'Add tournament'}
             </button>
           </div>
@@ -194,15 +195,15 @@ export default function AdminTournamentsPage() {
       )}
 
       {tournaments.length === 0 ? (
-        <p className="text-gray-500">No tournaments this season yet.</p>
+        <p className="text-muted">No tournaments this season yet.</p>
       ) : (
         <ul className="space-y-3">
           {tournaments.map(t => (
-            <li key={t.id} className="bg-white p-4 rounded-lg shadow-md">
+            <li key={t.id} className="card p-4">
               <div className="flex flex-wrap justify-between gap-3">
                 <div>
                   <div className="font-semibold">{t.name}</div>
-                  <div className="text-sm text-gray-500">
+                  <div className="text-sm text-muted">
                     {LEVELS.find(l => l.value === t.level)?.label} · {uk(t.startDate)} to {uk(t.endDate)}
                     {t.venueTimezone ? ` · ${t.venueTimezone}` : ''}
                   </div>
@@ -211,14 +212,14 @@ export default function AdminTournamentsPage() {
                       <>Main draw closes <strong>{uk(t.mainPicksCloseAt, true)}</strong>
                         {t.level !== 'WTA_FINALS' && <> · qualifier <strong>{uk(t.qualifierPicksCloseAt, true)}</strong></>} (UK time)</>
                     ) : (
-                      <span className="text-amber-700">No cutoff yet: set the venue timezone to open picks</span>
+                      <span className="text-loss">{t.venueTimezone ? 'Dates to be confirmed: picks open once Wikipedia gives the start date (or edit it here)' : 'No cutoff yet: set the venue timezone to open picks'}</span>
                     )}
                   </div>
                 </div>
                 <div className="flex items-start gap-3 text-sm">
                   <Link href={`/admin/picks/${t.id}`} className="text-wta-purple hover:underline">Enter picks</Link>
-                  <button onClick={() => startEdit(t)} className="text-blue-600 hover:underline">Edit</button>
-                  <button onClick={() => remove(t)} className="text-red-600 hover:underline">Delete</button>
+                  <button onClick={() => startEdit(t)} className="text-ink hover:underline">Edit</button>
+                  <button onClick={() => remove(t)} className="text-loss hover:underline">Delete</button>
                 </div>
               </div>
             </li>

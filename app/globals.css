@@ -2,25 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 250, 250, 252;
-  --background-end-rgb: 255, 255, 255;
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-paper text-ink antialiased; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { @apply font-semibold tracking-tight; }
+  /* Visible keyboard focus everywhere */
+  :focus-visible { outline: 2px solid #2D0046; outline-offset: 2px; border-radius: 2px; }
+  a { text-underline-offset: 3px; }
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
-  min-height: 100vh;
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-wrap px-4 sm:px-6; }
+  .band { @apply bg-white border-b border-line; }
+  .btn { @apply inline-flex items-center justify-center rounded-md bg-ink px-5 py-2.5 font-medium text-white hover:bg-ink/90 disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-quiet { @apply inline-flex items-center justify-center rounded-md border border-line bg-white px-4 py-2 font-medium text-ink hover:border-ink/40 disabled:opacity-50; }
+  .link { @apply font-medium underline decoration-ink/40 hover:decoration-ink; }
+  .card { @apply rounded-lg border border-line bg-white; }
+  .label { @apply text-sm text-muted; }
+  .input { @apply w-full rounded-md border border-muted/50 bg-white px-3 py-2.5 text-ink placeholder:text-muted/70; }
+  .table-head { @apply text-left text-sm font-normal text-muted; }
 }

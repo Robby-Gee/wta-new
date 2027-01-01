@@ -61,14 +61,14 @@ export default function AdminResultsPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4">
-      <h1 className="text-3xl font-bold mb-6">Results</h1>
+    <div className="wrap py-10">
+      <h1 className="sr-only">Results</h1>
 
-      <div className="bg-white p-6 rounded-lg shadow-md mb-6 space-y-4">
+      <div className="card p-6 mb-6 space-y-4">
         <label className="block text-sm">
           <span className="font-medium">Tournament</span>
           <select
-            className="mt-1 w-full md:w-auto px-3 py-2 border rounded-lg block"
+            className="mt-1 w-full md:w-auto input block"
             value={selected}
             onChange={e => {
               const next = tournaments.find(x => x.id === e.target.value)
@@ -87,7 +87,7 @@ export default function AdminResultsPage() {
               </option>
             ))}
           </select>
-          {tournaments.length === 0 && <span className="text-gray-500">Results open once a tournament&apos;s picks have closed.</span>}
+          {tournaments.length === 0 && <span className="text-muted">Results open once a tournament&apos;s picks have closed.</span>}
         </label>
 
         {t && (
@@ -95,13 +95,13 @@ export default function AdminResultsPage() {
             <label className="block text-sm">
               <span className="font-medium">Wikipedia draw page</span>
               <input
-                className="mt-1 w-full px-3 py-2 border rounded-lg"
+                className="mt-1 w-full input"
                 placeholder={`2027 ${t.name} – Women's singles (or paste the link)`}
                 value={title}
                 onChange={e => setTitle(e.target.value)}
               />
             </label>
-            <button onClick={() => call('preview')} disabled={busy} className="bg-wta-purple text-white px-6 py-2 rounded-lg disabled:opacity-50">
+            <button onClick={() => call('preview')} disabled={busy} className="btn disabled:opacity-50">
               {busy ? 'Working…' : 'Get results from Wikipedia'}
             </button>
           </>
@@ -112,13 +112,13 @@ export default function AdminResultsPage() {
       {preview && t && (
         <>
           {preview.drawError && (
-            <p role="alert" className="bg-amber-50 border border-amber-300 rounded-lg p-4 mb-4 text-sm">
+            <p role="alert" className="bg-white border border-ink/30 rounded-lg p-4 mb-4 text-sm">
               Couldn&apos;t use Wikipedia: {preview.drawError}. Try again later, or enter each picked player&apos;s result by hand below.
             </p>
           )}
 
           {preview.blockers.length > 0 && (
-            <section className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4 text-sm">
+            <section className="bg-white border border-loss/30 rounded-lg p-4 mb-4 text-sm">
               <h2 className="font-semibold mb-1">Fix before publishing</h2>
               <ul className="list-disc pl-5">{preview.blockers.map(b => <li key={b}>{b}</li>)}</ul>
             </section>
@@ -126,21 +126,21 @@ export default function AdminResultsPage() {
 
           <div className="space-y-4">
             {preview.members.map(m => (
-              <section key={m.userId} className="bg-white rounded-lg shadow-md p-4">
+              <section key={m.userId} className="card p-4">
                 <div className="flex flex-wrap justify-between gap-2 mb-2">
                   <h2 className="font-semibold">{m.name}</h2>
                   <div className="text-sm">
                     Spent {m.spent} · earned {m.earned} · result{' '}
-                    <strong className={m.net >= 0 ? 'text-green-700' : 'text-orange-700'}>{signed(m.net)}</strong>
+                    <strong className={m.net >= 0 ? 'text-gain' : 'text-orange-700'}>{signed(m.net)}</strong>
                   </div>
                 </div>
                 {m.missed ? (
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-muted">
                     No picks: gets the lowest result of anyone who picked ({preview.lowestResult === null ? 'nobody picked, so 0' : signed(preview.lowestResult)}).
                   </p>
                 ) : (
                   <table className="w-full text-sm">
-                    <thead className="text-gray-500 text-left">
+                    <thead className="text-muted text-left">
                       <tr><th className="font-normal py-1">Player</th><th className="font-normal">Cost</th><th className="font-normal">Wins</th><th className="font-normal">Reached</th><th className="font-normal text-right">Points</th><th /></tr>
                     </thead>
                     <tbody>
@@ -151,9 +151,9 @@ export default function AdminResultsPage() {
                           <tr key={p.pickId} className="border-t align-top">
                             <td className="py-2">
                               {p.playerName}
-                              {p.type === 'QUALIFIER' && <span className="text-gray-500"> (Q)</span>}
-                              {p.note && <div className="text-xs text-gray-500">{p.note}</div>}
-                              {p.status === 'still-playing' && <div className="text-xs text-blue-700">Still playing</div>}
+                              {p.type === 'QUALIFIER' && <span className="text-muted"> (Q)</span>}
+                              {p.note && <div className="text-xs text-muted">{p.note}</div>}
+                              {p.status === 'still-playing' && <div className="text-xs text-ink">Still playing</div>}
                               {p.status === 'not-found' && preview.unmatchedDrawNames.length > 0 && (
                                 <div className="mt-1 flex flex-wrap gap-1 items-center text-xs">
                                   <label>
@@ -217,7 +217,7 @@ export default function AdminResultsPage() {
             ))}
           </div>
 
-          <div className="bg-white p-6 rounded-lg shadow-md mt-6 flex flex-wrap items-center gap-4">
+          <div className="card p-6 mt-6 flex flex-wrap items-center gap-4">
             <label className="text-sm flex items-center gap-2">
               <input type="checkbox" checked={final} onChange={e => setFinal(e.target.checked)} />
               This is the final result (the tournament is over)
@@ -225,13 +225,13 @@ export default function AdminResultsPage() {
             <button
               onClick={() => call('publish')}
               disabled={busy || preview.blockers.length > 0}
-              className="bg-wta-purple text-white px-6 py-2 rounded-lg disabled:opacity-50"
+              className="btn disabled:opacity-50"
             >
               {busy ? 'Working…' : t.resultsPublishedAt ? 'Publish again' : 'Publish'}
             </button>
-            <span className="text-xs text-gray-500">Publishing updates everyone&apos;s points and budgets. You can publish again to correct it.</span>
+            <span className="text-xs text-muted">Publishing updates everyone&apos;s points and budgets. You can publish again to correct it.</span>
           </div>
-          <p className="text-xs text-gray-500 mt-4">Results from Wikipedia (CC BY-SA).</p>
+          <p className="text-xs text-muted mt-4">Results from Wikipedia (CC BY-SA).</p>
         </>
       )}
     </div>

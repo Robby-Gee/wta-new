@@ -70,19 +70,19 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto mt-16">
-      <div className="bg-white p-8 rounded-lg shadow-md">
-        <h1 className="text-2xl font-bold text-center mb-6">Create Account</h1>
+    <div className="wrap py-14"><div className="max-w-md mx-auto">
+      <div className="card p-8">
+        <h1 className="text-3xl mb-6">Create Account</h1>
 
         {error && (
-          <div className="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm">
+          <div role="alert" className="border border-loss/30 bg-white text-loss p-3 rounded-md mb-4 text-sm">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="name" className="block text-sm font-medium mb-1">
+            <label htmlFor="name" className="label block mb-1">
               Display name
             </label>
             <input
@@ -90,7 +90,7 @@ export default function RegisterPage() {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-wta-purple focus:border-transparent"
+              className="input"
               placeholder="Shown on the leaderboard"
               required
               maxLength={30}
@@ -98,7 +98,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-1">
+            <label htmlFor="email" className="label block mb-1">
               Email
             </label>
             <input
@@ -106,13 +106,13 @@ export default function RegisterPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-wta-purple focus:border-transparent"
+              className="input"
               required
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-1">
+            <label htmlFor="password" className="label block mb-1">
               Password
             </label>
             <input
@@ -121,7 +121,7 @@ export default function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onFocus={() => setShowPasswordHints(true)}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-wta-purple focus:border-transparent"
+              className="input"
               required
             />
             {showPasswordHints && password.length > 0 && (
@@ -137,7 +137,7 @@ export default function RegisterPage() {
                             : passwordStrength === 3
                             ? 'bg-yellow-500'
                             : 'bg-green-500'
-                          : 'bg-gray-200'
+                          : 'bg-line'
                       }`}
                     />
                   ))}
@@ -146,7 +146,7 @@ export default function RegisterPage() {
                   {passwordRequirements.map((req, i) => (
                     <li
                       key={i}
-                      className={req.test(password) ? 'text-green-600' : 'text-gray-500'}
+                      className={req.test(password) ? 'text-gain' : 'text-muted'}
                     >
                       {req.test(password) ? '✓' : '○'} {req.label}
                     </li>
@@ -159,19 +159,20 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-wta-purple text-white py-2 rounded-lg font-semibold hover:bg-purple-800 transition disabled:opacity-50"
+            className="btn w-full py-3"
           >
             {loading ? 'Creating account...' : 'Register'}
           </button>
         </form>
 
-        <p className="text-center mt-4 text-sm text-gray-600">
+        <p className="mt-5 text-sm text-muted">
           Already have an account?{' '}
-          <Link href="/login" className="text-wta-purple hover:underline">
+          <Link href="/login" className="link text-ink">
             Sign In
           </Link>
         </p>
       </div>
+    </div>
     </div>
   )
 }

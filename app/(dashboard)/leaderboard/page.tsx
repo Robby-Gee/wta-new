@@ -3,8 +3,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { getSeasonStandings } from '@/lib/standings'
+import { getSeasonStandings, rankOf } from '@/lib/standings'
 import { ScoringRules } from '@/components/ScoringRules'
+import { SeasonSwitch } from '@/components/SeasonSwitch'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,78 +17,89 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
     : seasons.find(s => s.status === 'ACTIVE') ?? seasons[0]
   if (!season) notFound()
 
-  const standings = await getSeasonStandings(season.id)
   const archived = season.status === 'ARCHIVED'
-  const champion = archived ? standings[0] : null
+  const [standings, played] = await Promise.all([
+    getSeasonStandings(season.id),
+    archived
+      ? prisma.tournament.count({ where: { seasonId: season.id } })
+      : prisma.tournament.count({ where: { seasonId: season.id, resultsPublishedAt: { not: null } } }),
+  ])
+  const [first, second] = standings
+  const lead = first && second ? first.leaguePoints - second.leaguePoints : 0
+  const headline =
+    !first || played === 0
+      ? `Everyone starts on ${season.startingPoints}`
+      : archived
+      ? `${first.name} won ${season.year}${lead > 0 ? ` by ${lead}` : ''}`
+      : lead > 0
+      ? `${first.name} leads by ${lead}`
+      : `${standings.filter(s => s.leaguePoints === first.leaguePoints).map(s => s.name).join(' and ')} share the lead`
+
+  // Distance from the starting points: gains go right of the line, losses left
+  const dist = standings.map(s => s.leaguePoints - season.startingPoints)
+  const maxUp = Math.max(1, ...dist)
+  const maxDown = Math.max(0, ...dist.map(d => -d))
+  const zero = (maxDown / (maxUp + maxDown)) * 100
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h1 className="text-3xl font-bold">Leaderboard</h1>
-        <nav aria-label="Season" className="flex gap-2">
-          {seasons.map(s => (
-            <Link
-              key={s.id}
-              href={`/leaderboard?season=${s.year}`}
-              aria-current={s.id === season.id ? 'page' : undefined}
-              className={`px-3 py-1 rounded border text-sm ${s.id === season.id ? 'bg-wta-purple text-white border-wta-purple' : 'bg-white'}`}
-            >
-              {s.year}
-            </Link>
-          ))}
-        </nav>
+    <>
+      <div className="band">
+        <div className="wrap flex flex-col gap-6 py-10 md:flex-row md:items-end md:justify-between md:py-14">
+          <h1 className="text-3xl sm:text-[2.6rem] leading-tight">{headline}</h1>
+          <div className="flex flex-col gap-3 md:items-end">
+            <SeasonSwitch seasons={seasons.map(s => s.year)} current={season.year} basePath="/leaderboard" />
+            <p className="text-muted">
+              {season.year} season, {played === 0 ? 'no results yet' : `after ${played} tournament${played === 1 ? '' : 's'}`}
+            </p>
+          </div>
+        </div>
       </div>
 
-      {champion && (
-        <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-          <div className="text-sm text-gray-500">{season.year} champion</div>
-          <div className="text-2xl font-bold">🏆 {champion.name}</div>
-          <div className="text-gray-600">{champion.leaguePoints} points</div>
-        </div>
-      )}
+      <div className="wrap py-10">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-line">
+              <th className="table-head py-3 px-3 w-16">Rank</th>
+              <th className="table-head py-3 px-3">Player</th>
+              <th className="table-head py-3 px-3 hidden sm:table-cell">Distance from the {season.startingPoints} everyone started on</th>
+              <th className="table-head py-3 px-3 text-right">Points</th>
+            </tr>
+          </thead>
+          <tbody>
+            {standings.map((s, i) => {
+              const isYou = session?.user?.id === s.userId
+              const d = dist[i]
+              const width = (Math.abs(d) / (maxUp + maxDown)) * 100
+              return (
+                <tr key={s.userId} className={`border-b border-line ${isYou ? 'bg-you-row' : ''}`}>
+                  <td className="py-5 px-3 font-medium">{rankOf(standings, s.userId)}</td>
+                  <td className="py-5 px-3">
+                    <Link href={`/leaderboard/${s.userId}?season=${season.year}`} className="link">{s.name}</Link>
+                    {isYou && <span className="sr-only"> (you)</span>}
+                  </td>
+                  <td className="py-5 px-3 hidden sm:table-cell w-1/2">
+                    <span className="sr-only">{d >= 0 ? '+' : ''}{d} from {season.startingPoints}</span>
+                    <div className="relative h-3" aria-hidden="true">
+                      <div className="absolute -inset-y-4 border-l border-muted" style={{ left: `${zero}%` }} />
+                      {d !== 0 && (
+                        <div
+                          className={`absolute h-3 ${isYou ? 'bg-you' : d > 0 ? 'bg-bar' : 'bg-loss-bar'} ${d > 0 ? 'rounded-r' : 'rounded-l'}`}
+                          style={d > 0 ? { left: `${zero}%`, width: `${width}%` } : { left: `${zero - width}%`, width: `${width}%` }}
+                        />
+                      )}
+                    </div>
+                  </td>
+                  <td className="py-5 px-3 text-right text-2xl font-medium">{s.leaguePoints}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+        {standings.length === 0 && <p className="text-muted py-6">No members yet.</p>}
+        {archived && <p className="text-muted mt-4">This season is finished and kept exactly as it was scored at the time.</p>}
 
-      {standings.length === 0 ? (
-        <p className="text-gray-500 text-center py-8">No members yet.</p>
-      ) : (
-        <div className="bg-white rounded-lg shadow-md overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-wta-purple text-white">
-              <tr>
-                <th className="px-4 py-3 text-left">Rank</th>
-                <th className="px-4 py-3 text-left">Member</th>
-                <th className="px-4 py-3 text-right">Points</th>
-                <th className="px-4 py-3 text-right hidden sm:table-cell">Events</th>
-              </tr>
-            </thead>
-            <tbody>
-              {standings.map((s, i) => {
-                const isYou = session?.user?.id === s.userId
-                const href = `/leaderboard/${s.userId}?season=${season.year}`
-                return (
-                  <tr key={s.userId} className={`border-b last:border-0 ${isYou ? 'bg-wta-purple/5' : ''}`}>
-                    <td className="px-4 py-3 font-bold">#{i + 1}</td>
-                    <td className="px-4 py-3">
-                      <Link href={href} className="font-medium hover:underline">
-                        {s.name}
-                      </Link>
-                      {isYou && <span className="ml-2 text-xs bg-wta-purple text-white px-2 py-0.5 rounded">You</span>}
-                    </td>
-                    <td className="px-4 py-3 text-right font-bold text-green-600">{s.leaguePoints}</td>
-                    <td className="px-4 py-3 text-right text-gray-500 hidden sm:table-cell">{s.eventsPlayed}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <p className="text-sm text-gray-500 mt-3">
-        Points are {season.startingPoints} plus each event&apos;s result (points earned minus points spent).
-        {archived && ' This season is finished and read-only.'}
-      </p>
-
-      <ScoringRules scoringVersion={season.scoringVersion} />
-    </div>
+        <ScoringRules scoringVersion={season.scoringVersion} year={season.year} />
+      </div>
+    </>
   )
 }

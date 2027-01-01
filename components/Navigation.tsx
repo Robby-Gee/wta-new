@@ -1,64 +1,56 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useSession, signOut } from 'next-auth/react'
+
+const LINKS = [
+  { href: '/dashboard', label: 'Dashboard' },
+  { href: '/tournaments', label: 'Tournaments' },
+  { href: '/leaderboard', label: 'Leaderboard' },
+]
 
 export function Navigation() {
   const { data: session, status } = useSession()
+  const path = usePathname()
+  const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`) || (href === '/tournaments' && path.startsWith('/picks'))
+  const item = (href: string, label: string) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={isCurrent(href) ? 'page' : undefined}
+      className={`py-1 border-b-[3px] ${isCurrent(href) ? 'border-mint' : 'border-transparent hover:border-line'}`}
+    >
+      {label}
+    </Link>
+  )
 
   return (
-    <nav className="bg-wta-purple text-white shadow-lg">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          <Link href="/" className="text-xl font-bold">
-            WTA Fantasy League
-          </Link>
-
-          <div className="flex items-center gap-6">
-            {status === 'loading' ? (
-              <span className="text-sm opacity-70">Loading...</span>
-            ) : session ? (
+    <header className="bg-white">
+      <nav aria-label="Main" className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-5">
+        <Link href={session ? '/dashboard' : '/'} className="font-semibold">
+          WTA Fantasy League
+        </Link>
+        {status !== 'loading' && (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {session ? (
               <>
-                <Link href="/dashboard" className="hover:text-wta-pink transition">
-                  Dashboard
-                </Link>
-                <Link href="/tournaments" className="hover:text-wta-pink transition">
-                  Tournaments
-                </Link>
-                <Link href="/leaderboard" className="hover:text-wta-pink transition">
-                  Leaderboard
-                </Link>
-                {session.user.isAdmin && (
-                  <Link href="/admin" className="hover:text-wta-pink transition">
-                    Admin
-                  </Link>
-                )}
-                <div className="flex items-center gap-4 ml-4 pl-4 border-l border-white/20">
-                  <span className="text-sm">{session.user.name || session.user.email}</span>
-                  <button
-                    onClick={() => signOut()}
-                    className="text-sm bg-white/10 px-3 py-1 rounded hover:bg-white/20 transition"
-                  >
-                    Sign Out
-                  </button>
-                </div>
+                {LINKS.map(l => item(l.href, l.label))}
+                {session.user.isAdmin && item('/admin', 'Admin')}
+                {session.user.id && item(`/leaderboard/${session.user.id}`, session.user.name || 'You')}
+                <button onClick={() => signOut({ callbackUrl: '/' })} className="text-muted hover:text-ink">
+                  Sign out
+                </button>
               </>
             ) : (
               <>
-                <Link href="/login" className="hover:text-wta-pink transition">
-                  Sign In
-                </Link>
-                <Link
-                  href="/register"
-                  className="bg-wta-pink px-4 py-2 rounded hover:bg-pink-600 transition"
-                >
-                  Register
-                </Link>
+                {item('/login', 'Sign in')}
+                <Link href="/register" className="btn py-2">Join the league</Link>
               </>
             )}
           </div>
-        </div>
-      </div>
-    </nav>
+        )}
+      </nav>
+    </header>
   )
 }

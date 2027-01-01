@@ -46,10 +46,10 @@ export default async function AdminEnterPicksPage({
     : [[], 0]
 
   return (
-    <div className="max-w-6xl mx-auto py-8 px-4">
+    <div className="wrap py-10">
       <Link href="/admin/tournaments" className="text-wta-purple hover:underline">← Tournaments</Link>
       <h1 className="text-3xl font-bold mt-4">Enter picks · {tournament.name}</h1>
-      <p className="text-gray-600 mt-1 mb-6">
+      <p className="text-muted mt-1 mb-6">
         {mainLocked || qualLocked
           ? 'Picks have closed for members. You can still enter them here; each save is logged.'
           : 'Picks are still open to members.'}
@@ -57,7 +57,7 @@ export default async function AdminEnterPicksPage({
       </p>
 
       {tournament.season.status !== 'ACTIVE' ? (
-        <p className="bg-white p-6 rounded-lg shadow-md">This season is archived and read-only.</p>
+        <p className="card p-6">This season is archived and read-only.</p>
       ) : (
         <>
           <ul className="grid sm:grid-cols-2 md:grid-cols-3 gap-3 mb-8">
@@ -69,7 +69,7 @@ export default async function AdminEnterPicksPage({
                   className={`block p-3 rounded-lg border bg-white ${m.id === member?.id ? 'border-wta-purple ring-2 ring-wta-purple' : ''}`}
                 >
                   <div className="font-medium">{displayName(m)}</div>
-                  <div className="text-sm text-gray-500">
+                  <div className="text-sm text-muted">
                     {m.picks.length ? m.picks.map(p => `${p.player.name} (${p.costPaid})`).join(', ') : 'No picks'}
                   </div>
                 </Link>

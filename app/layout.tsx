@@ -1,29 +1,26 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Archivo } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/Providers'
 import { Navigation } from '@/components/Navigation'
 
-const inter = Inter({ subsets: ['latin'] })
+const archivo = Archivo({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-archivo', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'WTA Fantasy League',
-  description: 'Fantasy tennis for WTA tournaments',
+  description: 'A private fantasy league for WTA tennis',
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
+    <html lang="en-GB" className={archivo.variable}>
+      <body className="font-sans min-h-screen flex flex-col">
         <Providers>
           <Navigation />
-          <main className="container mx-auto px-4 py-8">
-            {children}
-          </main>
+          <main className="flex-1">{children}</main>
+          <footer className="wrap py-8 text-xs text-muted">
+            Draws and calendar from Wikipedia (CC BY-SA). Rankings: WTA.
+          </footer>
         </Providers>
       </body>
     </html>

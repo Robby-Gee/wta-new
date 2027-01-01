@@ -250,7 +250,7 @@ export default function AdminPlayersPage() {
   if (loading) return <div className="p-8">Loading...</div>
 
   return (
-    <div className="max-w-4xl mx-auto py-8">
+    <div className="wrap py-10">
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-bold">Players ({players.length})</h1>
         <div className="flex gap-2">
@@ -268,7 +268,7 @@ export default function AdminPlayersPage() {
           </button>
           <button
             onClick={() => { setShowForm(!showForm); setBulkMode(false); setPasteMode(false) }}
-            className="bg-wta-purple text-white px-4 py-2 rounded-lg"
+            className="btn"
           >
             {showForm ? 'Cancel' : 'Add Player'}
           </button>
@@ -276,16 +276,16 @@ export default function AdminPlayersPage() {
       </div>
 
       {pasteMode && (
-        <form onSubmit={handlePasteSubmit} className="bg-white p-6 rounded-lg shadow-md mb-8">
+        <form onSubmit={handlePasteSubmit} className="card p-6 mb-8">
           <h2 className="font-semibold mb-2">Paste WTA Rankings</h2>
-          <p className="text-sm text-gray-600 mb-2">
-            Copy text from the <a href="https://wtafiles.wtatennis.com/pdf/rankings/Singles_Numeric.pdf" target="_blank" className="text-blue-600 underline">WTA Rankings PDF</a> and paste below.
+          <p className="text-sm text-muted mb-2">
+            Copy text from the <a href="https://wtafiles.wtatennis.com/pdf/rankings/Singles_Numeric.pdf" target="_blank" className="text-ink underline">WTA Rankings PDF</a> and paste below.
             Expected format: &quot;1 Aryna Sabalenka BLR 10,990&quot; per line.
           </p>
           <textarea
             value={pasteData}
             onChange={e => { setPasteData(e.target.value); setParsedPlayers([]) }}
-            className="w-full px-3 py-2 border rounded-lg h-48 font-mono text-sm"
+            className="w-full input h-48 font-mono text-sm"
             placeholder="Paste rankings text here..."
           />
           <div className="mt-3 flex gap-2">
@@ -300,7 +300,7 @@ export default function AdminPlayersPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="bg-wta-purple text-white px-6 py-2 rounded-lg disabled:opacity-50"
+                className="btn disabled:opacity-50"
               >
                 {saving ? 'Updating...' : `Update ${parsedPlayers.length} Players`}
               </button>
@@ -312,12 +312,12 @@ export default function AdminPlayersPage() {
           {parsedPlayers.length > 0 && (
             <div className="mt-4">
               <p className="text-sm font-medium mb-2">Preview (first 10):</p>
-              <div className="text-sm bg-gray-50 p-3 rounded max-h-40 overflow-y-auto">
+              <div className="text-sm bg-paper p-3 rounded max-h-40 overflow-y-auto">
                 {parsedPlayers.slice(0, 10).map((p, i) => (
                   <div key={i}>#{p.wtaRanking} {p.name} ({p.country}) - Cost: {getPlayerCost(p.wtaRanking)}</div>
                 ))}
                 {parsedPlayers.length > 10 && (
-                  <div className="text-gray-500">...and {parsedPlayers.length - 10} more</div>
+                  <div className="text-muted">...and {parsedPlayers.length - 10} more</div>
                 )}
               </div>
             </div>
@@ -326,20 +326,20 @@ export default function AdminPlayersPage() {
       )}
 
       {bulkMode && (
-        <form onSubmit={handleBulkSubmit} className="bg-white p-6 rounded-lg shadow-md mb-8">
-          <p className="text-sm text-gray-600 mb-2">
+        <form onSubmit={handleBulkSubmit} className="card p-6 mb-8">
+          <p className="text-sm text-muted mb-2">
             Enter one player per line: Name, Country, Ranking
           </p>
           <textarea
             value={bulkData}
             onChange={e => setBulkData(e.target.value)}
-            className="w-full px-3 py-2 border rounded-lg h-48 font-mono text-sm"
+            className="w-full input h-48 font-mono text-sm"
             placeholder="Aryna Sabalenka, BLR, 1&#10;Iga Swiatek, POL, 2&#10;Coco Gauff, USA, 3"
           />
           <button
             type="submit"
             disabled={saving}
-            className="mt-4 bg-wta-purple text-white px-6 py-2 rounded-lg disabled:opacity-50"
+            className="mt-4 btn disabled:opacity-50"
           >
             {saving ? 'Adding...' : 'Add All Players'}
           </button>
@@ -347,7 +347,7 @@ export default function AdminPlayersPage() {
       )}
 
       {showForm && (
-        <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg shadow-md mb-8">
+        <form onSubmit={handleSubmit} className="card p-6 mb-8">
           <h2 className="font-semibold mb-4">
             {editingPlayer ? 'Edit Player' : 'Add Player'}
           </h2>
@@ -358,7 +358,7 @@ export default function AdminPlayersPage() {
                 type="text"
                 value={formData.name}
                 onChange={e => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg"
+                className="w-full input"
                 required
               />
             </div>
@@ -368,7 +368,7 @@ export default function AdminPlayersPage() {
                 type="text"
                 value={formData.country}
                 onChange={e => setFormData({ ...formData, country: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg"
+                className="w-full input"
                 placeholder="e.g., USA"
               />
             </div>
@@ -378,7 +378,7 @@ export default function AdminPlayersPage() {
                 type="number"
                 value={formData.wtaRanking}
                 onChange={e => setFormData({ ...formData, wtaRanking: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg"
+                className="w-full input"
                 min="1"
                 required={!formData.isWildcard}
                 disabled={formData.isWildcard}
@@ -396,14 +396,14 @@ export default function AdminPlayersPage() {
               <span className="text-sm">Wildcard/Unranked player (automatically costs 1 pt)</span>
             </label>
           </div>
-          <div className="mt-2 text-sm text-gray-500">
+          <div className="mt-2 text-sm text-muted">
             Cost will be: {formData.isWildcard ? 1 : (formData.wtaRanking ? getPlayerCost(parseInt(formData.wtaRanking)) : '-')} points
           </div>
           <div className="mt-4 flex gap-2">
             <button
               type="submit"
               disabled={saving}
-              className="bg-wta-purple text-white px-6 py-2 rounded-lg disabled:opacity-50"
+              className="btn disabled:opacity-50"
             >
               {saving ? 'Saving...' : editingPlayer ? 'Update Player' : 'Add Player'}
             </button>
@@ -411,7 +411,7 @@ export default function AdminPlayersPage() {
               <button
                 type="button"
                 onClick={handleCancelEdit}
-                className="px-6 py-2 border rounded-lg hover:bg-gray-50"
+                className="px-6 py-2 border rounded-lg hover:bg-paper"
               >
                 Cancel
               </button>
@@ -426,13 +426,13 @@ export default function AdminPlayersPage() {
           placeholder="Search players..."
           value={playerSearch}
           onChange={e => setPlayerSearch(e.target.value)}
-          className="w-full md:w-64 px-3 py-2 border rounded-lg"
+          className="w-full md:w-64 input"
         />
       </div>
 
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="card overflow-hidden">
         <table className="w-full">
-          <thead className="bg-gray-50">
+          <thead className="bg-paper">
             <tr>
               <th className="px-4 py-3 text-left text-sm">Rank</th>
               <th className="px-4 py-3 text-left text-sm">Name</th>
@@ -452,18 +452,18 @@ export default function AdminPlayersPage() {
                   )}
                 </td>
                 <td className="px-4 py-2 font-medium">{player.name}</td>
-                <td className="px-4 py-2 text-sm text-gray-500">{player.country || '-'}</td>
+                <td className="px-4 py-2 text-sm text-muted">{player.country || '-'}</td>
                 <td className="px-4 py-2 text-right font-bold text-wta-purple">{player.cost} pts</td>
                 <td className="px-4 py-2 text-right">
                   <button
                     onClick={() => handleEdit(player)}
-                    className="text-sm text-blue-600 hover:underline mr-3"
+                    className="text-sm text-ink hover:underline mr-3"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(player.id)}
-                    className="text-sm text-red-600 hover:underline"
+                    className="text-sm text-loss hover:underline"
                   >
                     Delete
                   </button>

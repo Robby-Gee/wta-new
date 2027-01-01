@@ -45,7 +45,13 @@ export async function getSeasonStandings(seasonId: string, now: Date = new Date(
         eventsPlayed: results.filter(r => !r.missed).length,
       }
     })
-    .sort((a, b) => b.leaguePoints - a.leaguePoints)
+    .sort((a, b) => b.leaguePoints - a.leaguePoints || a.name.localeCompare(b.name))
+}
+
+// Tied members share a rank (1, 2, 2, 4)
+export function rankOf(standings: Standing[], userId: string): number {
+  const me = standings.find(s => s.userId === userId)
+  return me ? 1 + standings.filter(s => s.leaguePoints > me.leaguePoints).length : 0
 }
 
 export async function getUserBudget(userId: string, seasonId: string, now: Date = new Date()): Promise<number> {
