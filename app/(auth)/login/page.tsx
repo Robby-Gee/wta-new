@@ -2,11 +2,9 @@
 
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
 export default function LoginPage() {
-  const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -26,13 +24,20 @@ export default function LoginPage() {
 
       if (result?.error) {
         setError('Invalid email or password')
+        setLoading(false)
       } else {
-        router.push('/dashboard')
-        router.refresh()
+        // One full page load straight to where they were going (or the dashboard), so the header
+        // picks up the new session without rendering the dashboard twice
+        const next = new URLSearchParams(window.location.search).get('callbackUrl') ?? ''
+        let path = '/dashboard'
+        try {
+          const u = new URL(next, window.location.origin)
+          if (u.origin === window.location.origin && u.pathname !== '/login') path = u.pathname + u.search
+        } catch {}
+        window.location.assign(path)
       }
     } catch {
       setError('Something went wrong')
-    } finally {
       setLoading(false)
     }
   }

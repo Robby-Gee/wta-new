@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { getCurrentSeason, eventPhase } from '@/lib/season'
-import { getSeasonStandings, getUserBudget, rankOf } from '@/lib/standings'
+import { displayName, getSeasonStandings, rankOf } from '@/lib/standings'
 import { getUpcomingDeadlines } from '@/lib/deadlines'
 import { DeadlineBanner } from '@/components/DeadlineBanner'
 import { NetChart, type NetBar } from '@/components/NetChart'
@@ -25,8 +25,7 @@ export default async function DashboardPage() {
   const userId = session.user.id
 
   const season = await getCurrentSeason()
-  const [budget, standings, deadlines, tournaments, lastSeason] = await Promise.all([
-    getUserBudget(userId, season.id),
+  const [standings, deadlines, tournaments, lastSeason] = await Promise.all([
     getSeasonStandings(season.id),
     getUpcomingDeadlines(userId),
     prisma.tournament.findMany({
@@ -40,9 +39,23 @@ export default async function DashboardPage() {
     }),
     prisma.season.findFirst({ where: { status: 'ARCHIVED' }, orderBy: { year: 'desc' } }),
   ])
-  const lastChampion = lastSeason ? (await getSeasonStandings(lastSeason.id))[0] : null
+  // Last season's champion: one grouped query instead of rebuilding the whole old leaderboard
+  let lastChampion: { name: string; leaguePoints: number } | null = null
+  if (lastSeason) {
+    const [top] = await prisma.eventResult.groupBy({
+      by: ['userId'],
+      where: { tournament: { seasonId: lastSeason.id }, user: { hiddenFromLeaderboard: false } },
+      _sum: { net: true },
+      orderBy: { _sum: { net: 'desc' } },
+      take: 1,
+    })
+    const u = top ? await prisma.user.findUnique({ where: { id: top.userId }, select: { name: true } }) : null
+    if (top && u) lastChampion = { name: displayName(u), leaguePoints: lastSeason.startingPoints + (top._sum.net ?? 0) }
+  }
 
   const me = standings.find(s => s.userId === userId)
+  // Members on the leaderboard get their budget from the standings; hidden accounts work it out separately
+  const budget = me?.budget ?? (await import('@/lib/standings').then(m => m.getUserBudget(userId, season.id)))
   const rank = rankOf(standings, userId)
   const published = tournaments.filter(t => t.resultsPublishedAt)
   const net = published.reduce((s, t) => s + (t.eventResults[0]?.net ?? 0), 0)
