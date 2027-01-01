@@ -70,4 +70,4 @@ npm run build
 
 ### Accounts
 
-- The nameless account is Robby's admin login, hidden from the leaderboard; "Robby" is his player account.
+- "Robby" is Robby's player account and is also an admin (his choice, 1 Jan 2027). The nameless account is a separate admin login, hidden from the leaderboard and not part of the game.
