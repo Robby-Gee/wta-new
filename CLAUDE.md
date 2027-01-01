@@ -39,7 +39,7 @@ npm run build
 
 - Supabase Postgres (project `pttvodrssbwsrslqxmft`, London) via Prisma. `DATABASE_URL` = transaction pooler (6543, `pgbouncer=true`); `DIRECT_URL` = session pooler (5432) for `prisma db push`.
 - The app's tables live in the `league` schema (`&schema=league` in both URLs), used by production, previews and local dev alike, so local changes are real. The original 2026 tables are kept untouched in `public` as a fallback (`LIVE_*` vars in `.env`). Never run `next start` with a `.env.production` present: Next.js loads it.
-- Database-level pick rules and RLS live in `prisma/sql/pick-rules.sql` (apply with `npx tsx scripts/apply-sql.ts <file>`); `prisma db push` does not manage them.
+- Database-level pick rules (cutoff, counts, cost, budget) and RLS live in `prisma/sql/pick-rules.sql` (apply with `npx tsx scripts/apply-sql.ts <file>`); `prisma db push` does not manage them.
 - Backups: `backups/` (git-ignored, contains personal data) and the encrypted GitHub Action in `.github/workflows/backup.yml`. The GitHub repo is public.
 
 ### Seasons
