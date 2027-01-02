@@ -7,6 +7,7 @@ import { getCurrentSeason, eventPhase } from '@/lib/season'
 import { displayName, getSeasonStandings, rankOf } from '@/lib/standings'
 import { getUpcomingDeadlines } from '@/lib/deadlines'
 import { PicksDue } from '@/components/PicksDue'
+import { drawPageExists } from '@/lib/wiki-page'
 import { PopularPicks } from '@/components/PopularPicks'
 import { NetChart, type NetBar } from '@/components/NetChart'
 import { LEVEL_LABEL, signed } from '@/lib/labels'
@@ -91,6 +92,14 @@ export default async function DashboardPage() {
   const active = tournaments.filter(t => ['open', 'closed'].includes(eventPhase(t)))
   // While a tournament is open or being played, show what everyone has picked
   const everyone = await getEveryonesPicks(active.map(t => t.id), true)
+  // Only nag about tournaments members can actually pick for (their draw page is up)
+  const pickable = new Map(await Promise.all(
+    Array.from(new Set(deadlines.map(d => d.tournamentId))).map(async id => {
+      const t = tournaments.find(x => x.id === id)
+      return [id, await drawPageExists(t?.wikipediaTitle ?? null)] as const
+    })
+  ))
+  const dueNow = deadlines.filter(d => pickable.get(d.tournamentId))
   const best = bars.length ? bars.reduce((b, x) => (x.net > b.net ? x : b)) : null
   const top5 = standings.slice(0, 5)
   const showMe = me && standings.indexOf(me) >= 5
@@ -112,7 +121,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="wrap py-10">
-        <PicksDue deadlines={deadlines} />
+        <PicksDue deadlines={dueNow} />
 
         <div className="grid gap-12 lg:grid-cols-[1fr_20rem]">
           <div>

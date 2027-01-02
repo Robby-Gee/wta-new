@@ -15,7 +15,7 @@ export function PopularPicks({ tournament, rows, userId, scored, closed }: {
   if (!pickers.length) return null
   const counts = new Map<string, { name: string; q: boolean; n: number }>()
   for (const r of pickers) {
-    for (const p of r.picks) {
+    for (const p of r.picks.filter(p => p.pickType === 'MAIN_DRAW')) {
       const key = `${p.playerName}|${p.pickType}`
       const c = counts.get(key) ?? { name: p.playerName, q: p.pickType === 'QUALIFIER', n: 0 }
       c.n++
@@ -27,7 +27,7 @@ export function PopularPicks({ tournament, rows, userId, scored, closed }: {
   return (
     <section className="mb-12">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-2xl">{tournament.name}: popular picks</h2>
+        <h2 className="text-2xl">{tournament.name}: popular main-draw picks</h2>
         <Link href={`/picks/${tournament.id}#everyone`} className="link">Tournament page</Link>
       </div>
       <p className="label mt-1 mb-4">{pickers.length} of {rows.length} members have picked.</p>

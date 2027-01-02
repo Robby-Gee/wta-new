@@ -7,6 +7,7 @@ import { eventPhase } from '@/lib/season'
 import { formatDateTime } from '@/lib/dates'
 import { LEVEL_LABEL, dateRange, signed } from '@/lib/labels'
 import { SeasonSwitch } from '@/components/SeasonSwitch'
+import { drawPageExists } from '@/lib/wiki-page'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,6 +35,7 @@ export default async function TournamentsPage({ searchParams }: { searchParams: 
     orderBy: { startDate: 'asc' },
   })
   const active = tournaments.filter(t => ['open', 'closed'].includes(eventPhase(t)))
+  const hasPage = new Map(await Promise.all(active.filter(t => eventPhase(t) === 'open').map(async t => [t.id, await drawPageExists(t.wikipediaTitle)] as const)))
   const upcoming = tournaments.filter(t => eventPhase(t) === 'upcoming')
   const finished = tournaments.filter(t => eventPhase(t) === 'finished').reverse()
   const href = (lv: string) => `/tournaments?season=${season.year}${lv ? `&level=${lv}` : ''}`
@@ -80,7 +82,7 @@ export default async function TournamentsPage({ searchParams }: { searchParams: 
                       </p>
                     )}
                     <Link href={`/picks/${t.id}`} className="link inline-block mt-4">
-                      {open ? (t.picks.length ? 'Change picks' : 'Make picks') : 'View picks'}
+                      {open ? (hasPage.get(t.id) === false ? 'Picks open when the draw is up' : t.picks.length ? 'Change picks' : 'Make picks') : 'View picks'}
                     </Link>
                   </li>
                 )

@@ -12,6 +12,7 @@ import { LEVEL_LABEL, dateRange } from '@/lib/labels'
 import { PickSelector } from '@/components/PickSelector'
 import { PageHeader } from '@/components/PageHeader'
 import { qualifierOptions } from '@/lib/qualifiers'
+import { drawPageExists, NO_DRAW_PAGE } from '@/lib/wiki-page'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,13 +35,14 @@ export default async function PicksPage({ params }: { params: { tournamentId: st
     getEveryonesPicks([tournament.id], tournament.season.status === 'ACTIVE'),
     tournament.season.status === 'ACTIVE' ? getUserBudget(userId, tournament.seasonId) : Promise.resolve(0),
   ])
+  const hasDrawPage = phase === 'open' ? await drawPageExists(tournament.wikipediaTitle) : true
   const qualifiers = req.qualifier > 0 && !qualLocked ? await qualifierOptions(tournament.wikipediaTitle) : { playerIds: null, note: '' }
 
   const memberRows = everyone.get(tournament.id) ?? []
   const pickedCount = memberRows.filter(m => m.picks.length).length
   const scored = !!tournament.resultsPublishedAt
   const ask = `Pick ${req.mainDraw} from the main draw${req.qualifier ? ` and ${req.qualifier} qualifier` : ''}.`
-  const canPick = phase !== 'upcoming' && tournament.season.status === 'ACTIVE' && !(mainLocked && qualLocked)
+  const canPick = phase !== 'upcoming' && hasDrawPage && tournament.season.status === 'ACTIVE' && !(mainLocked && qualLocked)
 
   return (
     <>
@@ -86,7 +88,8 @@ export default async function PicksPage({ params }: { params: { tournamentId: st
           />
         )}
 
-        {!canPick && phase !== 'upcoming' && pickedCount === 0 && <p className="text-muted">Picks have closed.</p>}
+        {!hasDrawPage && <p className="card p-5 mb-10">{NO_DRAW_PAGE}. It usually appears a few days before the tournament starts; the site checks every 30 minutes.</p>}
+        {!canPick && hasDrawPage && phase !== 'upcoming' && pickedCount === 0 && <p className="text-muted">Picks have closed.</p>}
 
         {phase !== 'upcoming' && pickedCount > 0 && (
           <section id="everyone" className={`scroll-mt-6 ${canPick ? 'mt-14' : ''}`}>

@@ -1,3 +1,4 @@
+import { drawPageExists, NO_DRAW_PAGE } from './wiki-page'
 import { Prisma } from '@prisma/client'
 import { prisma } from './prisma'
 import { getPlayerCost, QUALIFIER_COST, REQUIRED_PICKS } from './scoring'
@@ -49,6 +50,7 @@ export async function savePicks(opts: {
   if (!t.mainPicksCloseAt || !t.qualifierPicksCloseAt) {
     throw new PickError("Picks open once this tournament's dates are confirmed")
   }
+  if (!asAdmin && !(await drawPageExists(t.wikipediaTitle))) throw new PickError(NO_DRAW_PAGE)
 
   const required = REQUIRED_PICKS[t.level as keyof typeof REQUIRED_PICKS]
   if (mainDraw.length > required.mainDraw || qualifier.length > required.qualifier) {
