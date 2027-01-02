@@ -4,7 +4,9 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { REQUIRED_PICKS } from '@/lib/scoring'
 import { cutoffPassed, eventPhase } from '@/lib/season'
-import { displayName, getUserBudget } from '@/lib/standings'
+import { getUserBudget } from '@/lib/standings'
+import { getEveryonesPicks } from '@/lib/everyone'
+import { EveryonesPicks } from '@/components/EveryonesPicks'
 import { formatDateTime } from '@/lib/dates'
 import { LEVEL_LABEL, dateRange } from '@/lib/labels'
 import { PickSelector } from '@/components/PickSelector'
@@ -26,28 +28,16 @@ export default async function PicksPage({ params }: { params: { tournamentId: st
   const qualLocked = cutoffPassed(tournament, 'QUALIFIER')
   const req = REQUIRED_PICKS[tournament.level as keyof typeof REQUIRED_PICKS]
 
-  const [players, myPicks, everyonesPicks, members, budget] = await Promise.all([
+  const [players, myPicks, everyone, budget] = await Promise.all([
     prisma.player.findMany({ orderBy: [{ wtaRanking: 'asc' }, { name: 'asc' }] }),
     prisma.pick.findMany({ where: { userId, tournamentId: tournament.id } }),
-    // Everyone's picks are visible as soon as they're saved
-    prisma.pick.findMany({
-      where: { tournamentId: tournament.id, user: { hiddenFromLeaderboard: false } },
-      include: { player: true, user: { select: { id: true, name: true } } },
-      orderBy: [{ pickType: 'asc' }, { createdAt: 'asc' }],
-    }),
-    prisma.user.findMany({ where: { hiddenFromLeaderboard: false }, select: { id: true, name: true } }),
+    getEveryonesPicks([tournament.id], tournament.season.status === 'ACTIVE'),
     tournament.season.status === 'ACTIVE' ? getUserBudget(userId, tournament.seasonId) : Promise.resolve(0),
   ])
   const qualifiers = req.qualifier > 0 && !qualLocked ? await qualifierOptions(tournament.wikipediaTitle) : { playerIds: null, note: '' }
 
-  // Every member, with their picks (members with none are listed too, unless the event is over)
-  const byMember = new Map<string, { name: string; picks: typeof everyonesPicks }>()
-  for (const m of members) byMember.set(m.id, { name: displayName(m), picks: [] })
-  for (const p of everyonesPicks) byMember.get(p.userId)?.picks.push(p)
-  const memberRows = Array.from(byMember.entries())
-    .filter(([, m]) => m.picks.length || tournament.season.status === 'ACTIVE')
-    .sort(([, a], [, b]) => Number(b.picks.length > 0) - Number(a.picks.length > 0) || a.name.localeCompare(b.name))
-  const pickedCount = memberRows.filter(([, m]) => m.picks.length).length
+  const memberRows = everyone.get(tournament.id) ?? []
+  const pickedCount = memberRows.filter(m => m.picks.length).length
   const scored = !!tournament.resultsPublishedAt
   const ask = `Pick ${req.mainDraw} from the main draw${req.qualifier ? ` and ${req.qualifier} qualifier` : ''}.`
   const canPick = phase !== 'upcoming' && tournament.season.status === 'ACTIVE' && !(mainLocked && qualLocked)
@@ -105,35 +95,7 @@ export default async function PicksPage({ params }: { params: { tournamentId: st
               {pickedCount} of {memberRows.length} member{memberRows.length === 1 ? ' has' : 's have'} picked.
               {canPick && ' Picks can change until the cutoff.'}
             </p>
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-line">
-                  <th className="table-head py-2">Member</th>
-                  <th className="table-head py-2">Picks</th>
-                </tr>
-              </thead>
-              <tbody>
-                {memberRows.map(([id, m]) => (
-                  <tr key={id} className={`border-b border-line ${id === userId ? 'bg-you-row' : ''}`}>
-                    <td className="py-3 px-2 font-medium align-top">{m.name}</td>
-                    <td className="py-3 px-2">
-                      {m.picks.length === 0 ? (
-                        <span className="text-muted">{mainLocked ? 'No picks' : 'Not picked yet'}</span>
-                      ) : (
-                        m.picks.map(p => (
-                          <span key={p.id} className="block sm:inline sm:mr-5">
-                            {p.player.name}
-                            {p.pickType === 'QUALIFIER' && <span className="text-muted"> (Q)</span>}{' '}
-                            <span className="text-muted">{p.costPaid}</span>
-                            {scored && <> → <span className={p.pointsEarned > 0 ? 'font-semibold' : 'text-muted'}>{p.pointsEarned}</span></>}
-                          </span>
-                        ))
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <EveryonesPicks rows={memberRows} userId={userId} scored={scored} closed={mainLocked} />
           </section>
         )}
       </div>

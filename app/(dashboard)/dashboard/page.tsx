@@ -10,6 +10,8 @@ import { DeadlineBanner } from '@/components/DeadlineBanner'
 import { NetChart, type NetBar } from '@/components/NetChart'
 import { LEVEL_LABEL, dateRange, signed } from '@/lib/labels'
 import { formatDateTime } from '@/lib/dates'
+import { getEveryonesPicks } from '@/lib/everyone'
+import { EveryonesPicks } from '@/components/EveryonesPicks'
 
 export const dynamic = 'force-dynamic'
 
@@ -88,6 +90,8 @@ export default async function DashboardPage() {
     }))
 
   const active = tournaments.filter(t => ['open', 'closed'].includes(eventPhase(t)))
+  // While a tournament is open or being played, show what everyone has picked
+  const everyone = await getEveryonesPicks(active.map(t => t.id), true)
   const top5 = standings.slice(0, 5)
   const showMe = me && standings.indexOf(me) >= 5
 
@@ -192,6 +196,25 @@ export default async function DashboardPage() {
             )}
           </section>
         </div>
+
+        {active.map(t => {
+          const rows = everyone.get(t.id) ?? []
+          const picked = rows.filter(r => r.picks.length).length
+          const open = !!t.mainPicksCloseAt && t.mainPicksCloseAt > new Date()
+          if (!picked) return null
+          return (
+            <section key={t.id} className="mt-14">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                <h2 className="text-2xl">{t.name}: everyone&apos;s picks</h2>
+                <Link href={`/picks/${t.id}`} className="link">{eventPhase(t) === 'open' ? 'Make picks' : 'View picks'}</Link>
+              </div>
+              <p className="label mb-4">
+                {picked} of {rows.length} picked.{open && ' Picks can change until the cutoff.'}
+              </p>
+              <EveryonesPicks rows={rows} userId={userId} scored={!!t.resultsPublishedAt} closed={!open} />
+            </section>
+          )
+        })}
       </div>
     </>
   )

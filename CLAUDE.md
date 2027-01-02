@@ -52,7 +52,7 @@ npm run build
 
 - Main-draw picks close 00:00 venue time on main-draw start day; qualifier 24h later (`lib/cutoffs.ts`). No cutoff = picks not open.
 - All rules (cutoff per type, counts, unique players, cost, budget) in `savePicks`; admins can enter picks after the cutoff (logged in `PickAudit`, costs from the last `Ranking` before the cutoff).
-- Everyone's picks are visible to all members as soon as they're saved (Robby's choice, Jan 2027), on the picks page and member profiles.
+- Everyone's picks are visible to all members as soon as they're saved (Robby's choice, Jan 2027): on the picks page, member profiles, and the dashboard while a tournament is open or being played (lib/everyone.ts, components/EveryonesPicks.tsx).
 
 ### Scoring (lib/scoring.ts)
 
