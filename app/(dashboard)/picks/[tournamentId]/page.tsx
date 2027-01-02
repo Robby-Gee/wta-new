@@ -11,7 +11,7 @@ import { formatDateTime } from '@/lib/dates'
 import { LEVEL_LABEL, dateRange } from '@/lib/labels'
 import { PickSelector } from '@/components/PickSelector'
 import { PageHeader } from '@/components/PageHeader'
-import { qualifierOptions } from '@/lib/qualifiers'
+import { drawOptions } from '@/lib/qualifiers'
 import { drawPageExists } from '@/lib/wiki-page'
 
 export const dynamic = 'force-dynamic'
@@ -36,7 +36,7 @@ export default async function PicksPage({ params }: { params: { tournamentId: st
     tournament.season.status === 'ACTIVE' ? getUserBudget(userId, tournament.seasonId) : Promise.resolve(0),
   ])
   const hasDrawPage = phase === 'open' ? await drawPageExists(tournament.wikipediaTitle) : true
-  const qualifiers = req.qualifier > 0 && !qualLocked ? await qualifierOptions(tournament.wikipediaTitle) : { playerIds: null, note: '' }
+  const options = hasDrawPage && !(mainLocked && qualLocked) ? await drawOptions(tournament.wikipediaTitle) : null
 
   const memberRows = everyone.get(tournament.id) ?? []
   const pickedCount = memberRows.filter(m => m.picks.length).length
@@ -83,8 +83,9 @@ export default async function PicksPage({ params }: { params: { tournamentId: st
             requiredPicks={req}
             mainLocked={mainLocked}
             qualifierLocked={qualLocked}
-            qualifierPlayerIds={qualifiers.playerIds}
-            qualifierNote={qualifiers.note}
+            mainPlayerIds={options?.main ?? null}
+            qualifierPlayerIds={req.qualifier > 0 ? options?.qualifier ?? null : null}
+            qualifierNote={options?.qualifierNote ?? ''}
           />
         )}
 

@@ -61,7 +61,7 @@ npm run build
 - Player costs by ranking (1:13, 2:12, 3-4:11, 5:10, 6:9, 7-8:8, 9-10:7, 11-15:6, 16-20:5, 21-25:4, 26-32:3, 33-75:2, 76+:1); qualifier picks 3.
 - Allowances: WTA 500 +8, WTA 1000 +10, Grand Slam +12, WTA Finals +12. Picks: 500 = 1+1Q, 1000/Slam = 2+1Q, Finals = 2+0Q.
 - Missed event: member gets the lowest result of anyone who picked (0 if nobody picked). Hidden/admin accounts are not part of the game.
-- Qualifier picks: only named qualifiers once the draw lists them; before the draw is out, anyone ranked 41 or below (lib/qualifiers.ts, checked in savePicks for members).
+- Main-draw picks: only players in the Wikipedia draw (lib/qualifiers.ts drawOptions; anyone if the draw can't be read). Qualifier picks: only named qualifiers once the draw lists them; before the draw is out, anyone ranked 41 or below (lib/qualifiers.ts, checked in savePicks for members).
 - Members can only pick once the tournament's Wikipedia draw page exists (lib/wiki-page.ts, cached 30 min, checked in savePicks; admins exempt). If Wikipedia is unreachable, picks aren't blocked.
 
 ### Key Routes

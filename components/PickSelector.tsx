@@ -20,7 +20,8 @@ type Props = {
   extraBody?: Record<string, string>
   afterSaveHref?: string
   ignoreLocks?: boolean
-  // Who can be picked as a qualifier (null = anyone), and a line explaining it
+  // Who can be picked (null = anyone): main draw from the actual draw, qualifiers from the qualifier list
+  mainPlayerIds?: string[] | null
   qualifierPlayerIds?: string[] | null
   qualifierNote?: string
 }
@@ -32,7 +33,7 @@ export function PickSelector({
   tournament, players, existingPicks, budget, requiredPicks,
   mainLocked = false, qualifierLocked = false,
   submitUrl = '/api/picks', extraBody = {}, afterSaveHref = '/dashboard', ignoreLocks = false,
-  qualifierPlayerIds = null, qualifierNote = '',
+  mainPlayerIds = null, qualifierPlayerIds = null, qualifierNote = '',
 }: Props) {
   const router = useRouter()
   const locked: Record<Tab, boolean> = { MAIN_DRAW: mainLocked && !ignoreLocks, QUALIFIER: qualifierLocked && !ignoreLocks }
@@ -45,6 +46,7 @@ export function PickSelector({
 
   const byId = useMemo(() => new Map(players.map(p => [p.id, p])), [players])
   const qualifierAllowed = qualifierPlayerIds ? new Set(qualifierPlayerIds) : null
+  const mainAllowed = mainPlayerIds ? new Set(mainPlayerIds) : null
   // A pick already made keeps the cost it was made at
   const costOf = (id: string, type: Tab) =>
     existingPicks.find(p => p.playerId === id && p.pickType === type)?.costPaid ?? (type === 'QUALIFIER' ? QUALIFIER_COST : byId.get(id)?.cost ?? 0)
@@ -62,7 +64,9 @@ export function PickSelector({
 
   const q = search.trim().toLowerCase()
   const pool = players.filter(p =>
-    tab === 'QUALIFIER' ? !qualifierAllowed || qualifierAllowed.has(p.id) || qual.includes(p.id) : true
+    tab === 'QUALIFIER'
+      ? !qualifierAllowed || qualifierAllowed.has(p.id) || qual.includes(p.id)
+      : !mainAllowed || mainAllowed.has(p.id) || main.includes(p.id)
   )
   const matches = pool.filter(p => !q || p.name.toLowerCase().includes(q) || p.country?.toLowerCase() === q)
   const shown = q ? matches.slice(0, 200) : matches.slice(0, SHOW)
@@ -159,7 +163,7 @@ export function PickSelector({
             ? `${tab === 'MAIN_DRAW' ? 'Main-draw' : 'Qualifier'} picks have closed.`
             : tab === 'QUALIFIER'
             ? `${qualifierNote || 'Pick someone coming through qualifying.'} A qualifier pick costs ${QUALIFIER_COST}.`
-            : 'Ordered by ranking. Higher-ranked players cost more.'}
+            : `${mainAllowed ? 'Players in the draw, ordered' : 'Ordered'} by ranking. Higher-ranked players cost more.`}
         </p>
 
         <ul className="grid gap-3 sm:grid-cols-2">
@@ -195,6 +199,7 @@ export function PickSelector({
           })}
         </ul>
         {!q && matches.length > SHOW && <p className="label mt-4">Showing the top {SHOW}. Search to find anyone else.</p>}
+        {!q && matches.length === 0 && <p className="label mt-4">Nobody to pick yet.</p>}
         {q && matches.length === 0 && <p className="label mt-4">No players match “{search}”.</p>}
       </div>
 

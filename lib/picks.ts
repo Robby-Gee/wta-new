@@ -4,7 +4,7 @@ import { prisma } from './prisma'
 import { getPlayerCost, QUALIFIER_COST, REQUIRED_PICKS } from './scoring'
 import { cutoffPassed } from './season'
 import { getUserBudget } from './standings'
-import { qualifierOptions } from './qualifiers'
+import { drawOptions } from './qualifiers'
 
 export class PickError extends Error {}
 
@@ -77,12 +77,17 @@ export async function savePicks(opts: {
     }
   }
 
-  // A new qualifier pick must be someone on the qualifier list (from the Wikipedia draw, when it's available)
+  // New picks must come from the actual draw: main-draw picks from the players in it,
+  // qualifier picks from the qualifier list (when the Wikipedia draw is available)
+  const newMain = mainDraw.filter(id => !existing.some(p => p.playerId === id && p.pickType === 'MAIN_DRAW'))
   const newQualifiers = qualifier.filter(id => !existing.some(p => p.playerId === id && p.pickType === 'QUALIFIER'))
-  if (newQualifiers.length && !asAdmin) {
-    const { playerIds } = await qualifierOptions(t.wikipediaTitle)
-    if (playerIds && newQualifiers.some(id => !playerIds.includes(id))) {
-      throw new PickError('That player is already in the main draw, so she can\'t be your qualifier pick')
+  if ((newMain.length || newQualifiers.length) && !asAdmin) {
+    const options = await drawOptions(t.wikipediaTitle)
+    if (options.main && newMain.some(id => !options.main!.includes(id))) {
+      throw new PickError("That player isn't in the main draw")
+    }
+    if (options.qualifier && newQualifiers.some(id => !options.qualifier!.includes(id))) {
+      throw new PickError("That player isn't a qualifier for this tournament")
     }
   }
 
