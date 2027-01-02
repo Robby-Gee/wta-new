@@ -16,7 +16,7 @@ export async function getUpcomingDeadlines(userId: string, now: Date = new Date(
   const tournaments = await prisma.tournament.findMany({
     where: {
       season: { status: 'ACTIVE' },
-      qualifierPicksCloseAt: { gt: now, lte: horizon },
+      OR: [{ mainPicksCloseAt: { gt: now, lte: horizon } }, { qualifierPicksCloseAt: { gt: now, lte: horizon } }],
     },
     include: { picks: { where: { userId } } },
     orderBy: { mainPicksCloseAt: 'asc' },
@@ -25,13 +25,13 @@ export async function getUpcomingDeadlines(userId: string, now: Date = new Date(
   const out: Deadline[] = []
   for (const t of tournaments) {
     const req = REQUIRED_PICKS[t.level as keyof typeof REQUIRED_PICKS]
-    if (t.mainPicksCloseAt && t.mainPicksCloseAt > now) {
+    if (t.mainPicksCloseAt && t.mainPicksCloseAt > now && t.mainPicksCloseAt <= horizon) {
       out.push({
         tournamentId: t.id, tournamentName: t.name, type: 'MAIN_DRAW', closesAt: t.mainPicksCloseAt,
         made: t.picks.filter(p => p.pickType === 'MAIN_DRAW').length, required: req.mainDraw,
       })
     }
-    if (req.qualifier > 0 && t.qualifierPicksCloseAt && t.qualifierPicksCloseAt > now) {
+    if (req.qualifier > 0 && t.qualifierPicksCloseAt && t.qualifierPicksCloseAt > now && t.qualifierPicksCloseAt <= horizon) {
       out.push({
         tournamentId: t.id, tournamentName: t.name, type: 'QUALIFIER', closesAt: t.qualifierPicksCloseAt,
         made: t.picks.filter(p => p.pickType === 'QUALIFIER').length, required: req.qualifier,

@@ -6,12 +6,11 @@ import { prisma } from '@/lib/prisma'
 import { getCurrentSeason, eventPhase } from '@/lib/season'
 import { displayName, getSeasonStandings, rankOf } from '@/lib/standings'
 import { getUpcomingDeadlines } from '@/lib/deadlines'
-import { DeadlineBanner } from '@/components/DeadlineBanner'
+import { PicksDue } from '@/components/PicksDue'
+import { PopularPicks } from '@/components/PopularPicks'
 import { NetChart, type NetBar } from '@/components/NetChart'
-import { LEVEL_LABEL, dateRange, signed } from '@/lib/labels'
-import { formatDateTime } from '@/lib/dates'
+import { LEVEL_LABEL, signed } from '@/lib/labels'
 import { getEveryonesPicks } from '@/lib/everyone'
-import { EveryonesPicks } from '@/components/EveryonesPicks'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,7 +28,7 @@ export default async function DashboardPage() {
   const season = await getCurrentSeason()
   const [standings, deadlines, tournaments, lastSeason] = await Promise.all([
     getSeasonStandings(season.id),
-    getUpcomingDeadlines(userId),
+    getUpcomingDeadlines(userId, new Date(), 2),
     prisma.tournament.findMany({
       where: { seasonId: season.id },
       include: {
@@ -92,6 +91,7 @@ export default async function DashboardPage() {
   const active = tournaments.filter(t => ['open', 'closed'].includes(eventPhase(t)))
   // While a tournament is open or being played, show what everyone has picked
   const everyone = await getEveryonesPicks(active.map(t => t.id), true)
+  const best = bars.length ? bars.reduce((b, x) => (x.net > b.net ? x : b)) : null
   const top5 = standings.slice(0, 5)
   const showMe = me && standings.indexOf(me) >= 5
 
@@ -107,66 +107,31 @@ export default async function DashboardPage() {
               <div><dt className="label">Net from picks</dt><dd className="text-3xl font-medium mt-1">{signed(net)}</dd></div>
             </dl>
           </div>
-          <div className="mt-12"><NetChart bars={bars} /></div>
+          {bars.length > 0 && <div className="mt-12"><NetChart bars={bars} /></div>}
         </div>
       </div>
 
       <div className="wrap py-10">
-        <DeadlineBanner deadlines={deadlines} />
+        <PicksDue deadlines={deadlines} />
 
         <div className="grid gap-12 lg:grid-cols-[1fr_20rem]">
-          <section>
-            <h2 className="text-2xl mb-5">Active tournaments</h2>
-            {active.length === 0 ? (
-              <p className="text-muted">Nothing open or in play right now.</p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-line">
-                      <th className="table-head py-3 pr-4">Tournament</th>
-                      <th className="table-head py-3 pr-4">Your picks</th>
-                      <th className="table-head py-3 pr-4 text-right">Net</th>
-                      <th className="py-3"><span className="sr-only">Link</span></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {active.map(t => {
-                      const r = t.resultsPublishedAt ? t.eventResults[0] : undefined
-                      const open = eventPhase(t) === 'open'
-                      return (
-                        <tr key={t.id} className="border-b border-line align-top">
-                          <td className="py-4 pr-4">
-                            <div className="font-semibold">{t.name}</div>
-                            <div className="text-muted text-sm">{dateRange(t.startDate, t.endDate)}</div>
-                          </td>
-                          <td className="py-4 pr-4">
-                            {t.picks.length === 0 ? (
-                              <span className="text-muted">{open ? 'No picks yet' : 'No picks'}</span>
-                            ) : (
-                              t.picks.map(p => (
-                                <div key={p.id} className={!r || p.pointsEarned > 0 ? '' : 'text-muted'}>
-                                  {p.player.name}
-                                  {r && <span className="font-semibold"> {p.pointsEarned > 0 ? `+${p.pointsEarned}` : 0}</span>}
-                                </div>
-                              ))
-                            )}
-                          </td>
-                          <td className={`py-4 pr-4 text-right font-medium ${r ? (r.net >= 0 ? 'text-gain' : 'text-loss') : 'text-muted'}`}>
-                            {r ? signed(r.net) : open && t.mainPicksCloseAt ? <span className="text-sm font-normal">closes {formatDateTime(t.mainPicksCloseAt)}</span> : '—'}
-                          </td>
-                          <td className="py-4 text-right whitespace-nowrap">
-                            <Link href={`/picks/${t.id}`} className="link">{open ? 'Make picks' : 'View picks'}</Link>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
+          <div>
+            {active.map(t => (
+              <PopularPicks
+                key={t.id}
+                tournament={t}
+                rows={everyone.get(t.id) ?? []}
+                userId={userId}
+                scored={!!t.resultsPublishedAt}
+                closed={!!t.mainPicksCloseAt && t.mainPicksCloseAt <= new Date()}
+              />
+            ))}
+            {active.every(t => !(everyone.get(t.id) ?? []).some(r => r.picks.length)) && (
+              <p className="text-muted">No picks in yet for the current tournaments. <Link href="/tournaments" className="link">See tournaments</Link></p>
             )}
-          </section>
+          </div>
 
+          <div className="space-y-12">
           <section>
             <h2 className="text-2xl mb-5">Standings</h2>
             <table className="w-full">
@@ -195,26 +160,21 @@ export default async function DashboardPage() {
               </p>
             )}
           </section>
+
+          {me && (
+            <section className="card p-6">
+              <h2 className="text-xl mb-4">Your season</h2>
+              <dl className="space-y-2">
+                <div className="flex justify-between"><dt className="text-muted">Position</dt><dd className="font-medium">{ordinal(rank)} of {standings.length}</dd></div>
+                <div className="flex justify-between"><dt className="text-muted">Tournaments scored</dt><dd className="font-medium">{bars.length}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted">Best result</dt><dd className="font-medium text-right">{best ? `${signed(best.net)} at ${best.name}` : '—'}</dd></div>
+              </dl>
+              <Link href={`/leaderboard/${userId}`} className="link inline-block mt-5">Your stats</Link>
+            </section>
+          )}
+          </div>
         </div>
 
-        {active.map(t => {
-          const rows = everyone.get(t.id) ?? []
-          const picked = rows.filter(r => r.picks.length).length
-          const open = !!t.mainPicksCloseAt && t.mainPicksCloseAt > new Date()
-          if (!picked) return null
-          return (
-            <section key={t.id} className="mt-14">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                <h2 className="text-2xl">{t.name}: everyone&apos;s picks</h2>
-                <Link href={`/picks/${t.id}`} className="link">{eventPhase(t) === 'open' ? 'Make picks' : 'View picks'}</Link>
-              </div>
-              <p className="label mb-4">
-                {picked} of {rows.length} picked.{open && ' Picks can change until the cutoff.'}
-              </p>
-              <EveryonesPicks rows={rows} userId={userId} scored={!!t.resultsPublishedAt} closed={!open} />
-            </section>
-          )
-        })}
       </div>
     </>
   )
