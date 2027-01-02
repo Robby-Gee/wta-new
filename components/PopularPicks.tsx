@@ -27,7 +27,7 @@ export function PopularPicks({ tournament, rows, userId, scored, closed }: {
   return (
     <section className="mb-12">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-2xl">{tournament.name}: popular main-draw picks</h2>
+        <h2 className="text-2xl">{tournament.name}: popular picks</h2>
         <Link href={`/picks/${tournament.id}#everyone`} className="link">Tournament page</Link>
       </div>
       <p className="label mt-1 mb-4">{pickers.length} of {rows.length} members have picked.</p>

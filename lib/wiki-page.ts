@@ -16,4 +16,4 @@ export async function drawPageExists(wikipediaTitle: string | null): Promise<boo
   }
 }
 
-export const NO_DRAW_PAGE = "Picks open once the tournament's Wikipedia draw page is up"
+export const NO_DRAW_PAGE = 'Draw currently not available. Picks open once the draw is out.'

@@ -82,7 +82,7 @@ export default async function TournamentsPage({ searchParams }: { searchParams: 
                       </p>
                     )}
                     <Link href={`/picks/${t.id}`} className="link inline-block mt-4">
-                      {open ? (hasPage.get(t.id) === false ? 'Picks open when the draw is up' : t.picks.length ? 'Change picks' : 'Make picks') : 'View picks'}
+                      {open ? (hasPage.get(t.id) === false ? 'Picks open when the draw is out' : t.picks.length ? 'Change picks' : 'Make picks') : 'View picks'}
                     </Link>
                   </li>
                 )

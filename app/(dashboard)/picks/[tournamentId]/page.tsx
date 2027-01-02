@@ -12,7 +12,7 @@ import { LEVEL_LABEL, dateRange } from '@/lib/labels'
 import { PickSelector } from '@/components/PickSelector'
 import { PageHeader } from '@/components/PageHeader'
 import { qualifierOptions } from '@/lib/qualifiers'
-import { drawPageExists, NO_DRAW_PAGE } from '@/lib/wiki-page'
+import { drawPageExists } from '@/lib/wiki-page'
 
 export const dynamic = 'force-dynamic'
 
@@ -88,7 +88,12 @@ export default async function PicksPage({ params }: { params: { tournamentId: st
           />
         )}
 
-        {!hasDrawPage && <p className="card p-5 mb-10">{NO_DRAW_PAGE}. It usually appears a few days before the tournament starts; the site checks every 30 minutes.</p>}
+        {!hasDrawPage && (
+          <div className="card p-5 mb-10">
+            <h2 className="text-lg font-semibold">Draw currently not available</h2>
+            <p className="text-muted mt-1">The final tournament draws are confirmed 3 days before play starts. Check back then to see who&apos;s playing.</p>
+          </div>
+        )}
         {!canPick && hasDrawPage && phase !== 'upcoming' && pickedCount === 0 && <p className="text-muted">Picks have closed.</p>}
 
         {phase !== 'upcoming' && pickedCount > 0 && (
