@@ -1,9 +1,6 @@
-import { getServerSession } from 'next-auth'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { cutoffPassed } from '@/lib/season'
 import { displayName, getSeasonStandings, rankOf } from '@/lib/standings'
 import { LEVEL_LABEL, signed } from '@/lib/labels'
 
@@ -27,7 +24,6 @@ export default async function ProfilePage({
   params: { userId: string }
   searchParams: { season?: string; sort?: string }
 }) {
-  const session = await getServerSession(authOptions)
   const season = searchParams.season
     ? await prisma.season.findUnique({ where: { year: parseInt(searchParams.season, 10) } })
     : await prisma.season.findFirst({ where: { status: 'ACTIVE' }, orderBy: { year: 'desc' } })
@@ -36,7 +32,6 @@ export default async function ProfilePage({
   const user = await prisma.user.findUnique({ where: { id: params.userId }, select: { id: true, name: true, hiddenFromLeaderboard: true } })
   if (!user || user.hiddenFromLeaderboard) notFound()
 
-  const isOwn = session?.user?.id === user.id
   const [standings, tournaments] = await Promise.all([
     getSeasonStandings(season.id),
     prisma.tournament.findMany({
@@ -49,14 +44,13 @@ export default async function ProfilePage({
   const me = standings.find(s => s.userId === user.id)
   const archived = season.status === 'ARCHIVED'
 
-  // Other members' picks stay hidden until that pick type's cutoff has passed
+  // Everyone's picks are visible as soon as they're saved
   const rows = tournaments
     .map(t => {
-      const picks = t.picks.filter(p => isOwn || cutoffPassed(t, p.pickType))
       const result = t.resultsPublishedAt || archived ? t.eventResults[0] : undefined
-      return { t, picks, hidden: t.picks.length - picks.length, result }
+      return { t, picks: t.picks, result }
     })
-    .filter(r => r.picks.length || r.hidden || r.result)
+    .filter(r => r.picks.length || r.result)
 
   const scored = rows.filter(r => r.result)
   const picksShown = scored.flatMap(r => r.picks)
@@ -173,7 +167,7 @@ export default async function ProfilePage({
                   </tr>
                 </thead>
                 <tbody>
-                  {history.map(({ t, picks, hidden, result }) => (
+                  {history.map(({ t, picks, result }) => (
                     <tr key={t.id} className="border-b border-line align-top">
                       <td className="py-4 pr-4">
                         <div className="font-semibold">{t.name}</div>
@@ -188,7 +182,6 @@ export default async function ProfilePage({
                             {result && <> → <span className={p.pointsEarned > 0 ? 'font-semibold' : 'text-muted'}>{p.pointsEarned}</span></>}
                           </div>
                         ))}
-                        {hidden > 0 && <div className="text-muted italic">{hidden} pick{hidden > 1 ? 's' : ''} hidden until the cutoff</div>}
                         {result?.missed && <div className="text-muted italic">No picks: lowest result applied</div>}
                       </td>
                       <td className="py-4 pr-4 text-right">{result ? result.spent : ''}</td>
