@@ -72,6 +72,11 @@ export default async function PicksPage({ params }: { params: { tournamentId: st
                   : 'Qualifier closes 24 hours later.')}
             </p>
             {!mainLocked && <p>Make no picks and you get the lowest score in the league.</p>}
+            {pickedCount > 0 && (
+              <p>
+                <a href="#everyone" className="link">See everyone&apos;s picks</a> ({pickedCount} of {memberRows.length} picked)
+              </p>
+            )}
           </>
         )}
       </PageHeader>
@@ -94,7 +99,7 @@ export default async function PicksPage({ params }: { params: { tournamentId: st
         {!canPick && phase !== 'upcoming' && pickedCount === 0 && <p className="text-muted">Picks have closed.</p>}
 
         {phase !== 'upcoming' && pickedCount > 0 && (
-          <section className={canPick ? 'mt-14' : ''}>
+          <section id="everyone" className={`scroll-mt-6 ${canPick ? 'mt-14' : ''}`}>
             <h2 className="text-xl mb-1">Everyone&apos;s picks</h2>
             <p className="label mb-4">
               {pickedCount} of {memberRows.length} member{memberRows.length === 1 ? ' has' : 's have'} picked.
